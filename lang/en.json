@@ -345,6 +345,7 @@
 
     "ViewHexes": "View Hexes",
     "EditHexes": "Edit Hexes",
+    "ToggleTooltipVisibility": "Toggle Tooltip Visibility",
     "ToggleGMVision": "Toggle GM Vision",
     "UpdateHex": "Update Hex",
 

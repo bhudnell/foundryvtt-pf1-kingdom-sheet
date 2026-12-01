@@ -64,6 +64,12 @@ export class KingdomLayer extends foundry.canvas.layers.InteractionLayer {
     }
     this._lastHoverCheck = now;
 
+    // dont render when setting is off
+    if (!game.settings.get(pf1ks.config.moduleId, pf1ks.config.hexTooltipSetting)) {
+      this._hoveredHexKey = null;
+      return;
+    }
+
     // dont render when not over canvas
     const hoveredElement = document.elementFromPoint(mouse.x, mouse.y);
     if (hoveredElement !== canvas.app.view && !canvas.app.view.contains(hoveredElement)) {
@@ -151,7 +157,7 @@ export class KingdomLayer extends foundry.canvas.layers.InteractionLayer {
   }
 
   async _onClickLeft(event) {
-    if (game.activeTool !== "editHexes") {
+    if (game.activeTool !== "editHexes" || !HexStore.isKingdomScene(canvas.scene)) {
       return;
     }
 
@@ -165,10 +171,6 @@ export class KingdomLayer extends foundry.canvas.layers.InteractionLayer {
   }
 
   static prepareSceneControls() {
-    if (!HexStore.isKingdomScene(canvas.scene)) {
-      return;
-    }
-
     return {
       name: "kingdom",
       title: "PF1KS.Kingdom",
@@ -187,6 +189,17 @@ export class KingdomLayer extends foundry.canvas.layers.InteractionLayer {
           order: 1,
           title: "PF1KS.EditHexes",
           icon: "fa-solid fa-draw-polygon",
+        },
+        hexTooltip: {
+          name: "hexTooltip",
+          order: 2,
+          title: "PF1KS.ToggleTooltipVisibility",
+          icon: "fa-regular fa-comment-dots",
+          toggle: true,
+          active: game.settings.get(pf1ks.config.moduleId, pf1ks.config.hexTooltipSetting),
+          onChange: (event, active) => {
+            game.settings.set(pf1ks.config.moduleId, pf1ks.config.hexTooltipSetting, active);
+          },
         },
         hexGmVision: {
           name: "hexGmVision",

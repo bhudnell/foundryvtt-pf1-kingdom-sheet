@@ -1090,6 +1090,7 @@ export const itemSubTypes = {
   ...featureSubTypes,
 };
 
+export const hexTooltipSetting = "hexTooltip";
 export const hexGmVisionSetting = "hexGmVision";
 export const hexEditorPermissionSetting = "hexEditorPermission";
 export const hexFowColorSetting = "hexFowColor";

@@ -365,6 +365,12 @@ Hooks.once("pf1PostInit", () => {
     group: "interface",
   };
 
+  game.settings.register(PF1KS.moduleId, PF1KS.hexTooltipSetting, {
+    scope: "user",
+    config: false,
+    type: new foundry.data.fields.BooleanField({ initial: true }),
+  });
+
   game.settings.register(PF1KS.moduleId, PF1KS.hexGmVisionSetting, {
     scope: "user",
     config: false,

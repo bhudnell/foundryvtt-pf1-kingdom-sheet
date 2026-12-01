@@ -8,7 +8,8 @@
 - make it so leadership related bonuses are configurable
 - add fame/infamy as context note target
 - add "all kingdom stats" to buff and context note targets
-- make it so treasury accepts relative changes (+23 or -5)
+- make it so treasury (and others?) accepts relative changes (+23 or -5)
+
 - clean up compendium extraction (especially journals)
 - add `description.unidentified` to itemBaseModel and break description out like system items
 - Print control DC on economy/loyalty/stability checks
