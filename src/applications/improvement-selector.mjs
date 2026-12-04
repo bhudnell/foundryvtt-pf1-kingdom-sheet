@@ -2,17 +2,25 @@ import { moduleId } from "../config/config.mjs";
 import { validateImprovement } from "../util/terrain.mjs";
 
 export class ImprovementSelector extends pf1.applications.ActorTraitSelector {
-  static PARTS = foundry.utils.mergeObject(super.PARTS, {
-    form: {
-      template: `modules/${moduleId}/templates/apps/improvement-selector.hbs`,
+  static PARTS = foundry.utils.mergeObject(
+    super.PARTS,
+    {
+      form: {
+        template: `modules/${moduleId}/templates/apps/improvement-selector.hbs`,
+      },
     },
-  });
+    { inplace: false }
+  );
 
-  static DEFAULT_OPTIONS = foundry.utils.mergeObject(super.DEFAULT_OPTIONS, {
-    form: {
-      handler: ImprovementSelector._updateDocument,
+  static DEFAULT_OPTIONS = foundry.utils.mergeObject(
+    super.DEFAULT_OPTIONS,
+    {
+      form: {
+        handler: ImprovementSelector._updateDocument,
+      },
     },
-  });
+    { inplace: false }
+  );
 
   async _preparePartContext(partId) {
     if (partId === "footer") {

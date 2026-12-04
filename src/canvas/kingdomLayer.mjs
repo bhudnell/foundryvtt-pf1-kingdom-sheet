@@ -6,10 +6,14 @@ import { HexStore } from "./hexStore.mjs";
 
 export class KingdomLayer extends foundry.canvas.layers.InteractionLayer {
   static get layerOptions() {
-    return foundry.utils.mergeObject(super.layerOptions, {
-      name: "kingdom",
-      zIndex: 50,
-    });
+    return foundry.utils.mergeObject(
+      super.layerOptions,
+      {
+        name: "kingdom",
+        zIndex: 50,
+      },
+      { inplace: false }
+    );
   }
 
   async _draw(options) {
