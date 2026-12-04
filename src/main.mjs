@@ -568,13 +568,15 @@ Hooks.once("pf1PostReady", () => {
   });
 
   // forces re-preparation of kingdoms once scenes have been prepared
-  syncManager.run(canvas.scene, () => {
-    for (const kingdom of game.actors) {
-      if (kingdom.type === pf1ks.config.kingdomId) {
-        syncManager.prepare(kingdom);
+  if (canvas.scene) {
+    syncManager.run(canvas.scene, () => {
+      for (const kingdom of game.actors) {
+        if (kingdom.type === pf1ks.config.kingdomId) {
+          syncManager.prepare(kingdom);
+        }
       }
-    }
-  });
+    });
+  }
 });
 
 // localize config strings
