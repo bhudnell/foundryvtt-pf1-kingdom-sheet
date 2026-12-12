@@ -101,7 +101,7 @@ Hooks.once("libWrapper.Ready", () => {
   // changes token HUD conditions for module actors
   libWrapper.register(
     PF1KS.moduleId,
-    "TokenHUD.prototype._getStatusEffectChoices",
+    "foundry.applications.hud.TokenHUD.prototype._getStatusEffectChoices",
     function (wrapper) {
       const army = {};
       const core = {};
@@ -153,7 +153,7 @@ Hooks.once("libWrapper.Ready", () => {
 
   libWrapper.register(
     PF1KS.moduleId,
-    "DragDrop.prototype._handleDragStart",
+    "foundry.applications.ux.DragDrop.prototype._handleDragStart",
     async function (wrapper, event) {
       const wrapped = await wrapper(event);
       const itemData = JSON.parse(event.dataTransfer.getData("text/plain"));
@@ -169,7 +169,7 @@ Hooks.once("libWrapper.Ready", () => {
 });
 
 // assign change targets to data paths to update
-Hooks.on("pf1GetChangeFlat", getChangeFlat);
+Hooks.on("pf1.change.targets", getChangeFlat);
 
 // roll on the event table from chat card
 async function rollEventTable(event, message) {
@@ -185,36 +185,13 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
 });
 
 // module actor/item/kingdomLayer/config/hex settings registration
-Hooks.once("pf1PostInit", () => {
+Hooks.once("pf1.init", () => {
   Object.defineProperty(pf1ks, "_temp", {
     value: {},
     enumerable: false,
     writable: false,
     configurable: false,
   });
-
-  CONFIG.Actor.documentClasses[PF1KS.kingdomId] = KingdomActor;
-  CONFIG.Actor.documentClasses[PF1KS.settlementId] = SettlementActor;
-  CONFIG.Actor.documentClasses[PF1KS.settlementLiteId] = SettlementLiteActor;
-  CONFIG.Actor.documentClasses[PF1KS.armyId] = ArmyActor;
-  CONFIG.Item.documentClasses[PF1KS.buildingId] = BuildingItem;
-  CONFIG.Item.documentClasses[PF1KS.kingdomEventId] = EventItem;
-  CONFIG.Item.documentClasses[PF1KS.settlementEventId] = EventItem;
-  CONFIG.Item.documentClasses[PF1KS.featureId] = FeatureItem;
-  CONFIG.Item.documentClasses[PF1KS.boonId] = BoonItem;
-  CONFIG.Item.documentClasses[PF1KS.specialId] = SpecialItem;
-  CONFIG.Item.documentClasses[PF1KS.tacticId] = TacticItem;
-
-  pf1.documents.actor.KingdomActor = KingdomActor;
-  pf1.documents.actor.SettlementActor = SettlementActor;
-  pf1.documents.actor.SettlementLiteActor = SettlementLiteActor;
-  pf1.documents.actor.ArmyActor = ArmyActor;
-  pf1.documents.item.BuildingItem = BuildingItem;
-  pf1.documents.item.EventItem = EventItem;
-  pf1.documents.item.FeatureItem = FeatureItem;
-  pf1.documents.item.BoonItem = BoonItem;
-  pf1.documents.item.SpecialItem = SpecialItem;
-  pf1.documents.item.TacticItem = TacticItem;
 
   CONFIG.Actor.dataModels[PF1KS.kingdomId] = KingdomModel;
   CONFIG.Actor.dataModels[PF1KS.settlementId] = SettlementModel;
@@ -227,68 +204,6 @@ Hooks.once("pf1PostInit", () => {
   CONFIG.Item.dataModels[PF1KS.boonId] = BoonModel;
   CONFIG.Item.dataModels[PF1KS.specialId] = SpecialModel;
   CONFIG.Item.dataModels[PF1KS.tacticId] = TacticModel;
-
-  pf1.applications.actor.KingdomSheet = KingdomSheet;
-  pf1.applications.actor.SettlementSheet = SettlementSheet;
-  pf1.applications.actor.SettlementLiteSheet = SettlementLiteSheet;
-  pf1.applications.actor.ArmySheet = ArmySheet;
-  pf1.applications.item.BuildingSheet = BuildingSheet;
-  pf1.applications.item.EventSheet = EventSheet;
-  pf1.applications.item.FeatureSheet = FeatureSheet;
-  pf1.applications.item.BoonSheet = BoonSheet;
-  pf1.applications.item.SpecialSheet = SpecialSheet;
-  pf1.applications.item.TacticSheet = TacticSheet;
-
-  foundry.documents.collections.Actors.registerSheet(PF1KS.moduleId, KingdomSheet, {
-    label: game.i18n.localize("PF1KS.Sheet.Kingdom"),
-    types: [PF1KS.kingdomId],
-    makeDefault: true,
-  });
-  foundry.documents.collections.Actors.registerSheet(PF1KS.moduleId, SettlementSheet, {
-    label: game.i18n.localize("PF1KS.Sheet.Settlement"),
-    types: [PF1KS.settlementId],
-    makeDefault: true,
-  });
-  foundry.documents.collections.Actors.registerSheet(PF1KS.moduleId, SettlementLiteSheet, {
-    label: game.i18n.localize("PF1KS.Sheet.SettlementLite"),
-    types: [PF1KS.settlementLiteId],
-    makeDefault: true,
-  });
-  foundry.documents.collections.Actors.registerSheet(PF1KS.moduleId, ArmySheet, {
-    label: game.i18n.localize("PF1KS.Sheet.Army"),
-    types: [PF1KS.armyId],
-    makeDefault: true,
-  });
-  foundry.documents.collections.Items.registerSheet(PF1KS.moduleId, BuildingSheet, {
-    label: game.i18n.localize("PF1KS.Sheet.Building"),
-    types: [PF1KS.buildingId],
-    makeDefault: true,
-  });
-  foundry.documents.collections.Items.registerSheet(PF1KS.moduleId, EventSheet, {
-    label: game.i18n.localize("PF1KS.Sheet.Event"),
-    types: [PF1KS.kingdomEventId, PF1KS.settlementEventId],
-    makeDefault: true,
-  });
-  foundry.documents.collections.Items.registerSheet(PF1KS.moduleId, FeatureSheet, {
-    label: game.i18n.localize("PF1KS.Sheet.Feature"),
-    types: [PF1KS.featureId],
-    makeDefault: true,
-  });
-  foundry.documents.collections.Items.registerSheet(PF1KS.moduleId, BoonSheet, {
-    label: game.i18n.localize("PF1KS.Sheet.Boon"),
-    types: [PF1KS.boonId],
-    makeDefault: true,
-  });
-  foundry.documents.collections.Items.registerSheet(PF1KS.moduleId, SpecialSheet, {
-    label: game.i18n.localize("PF1KS.Sheet.Special"),
-    types: [PF1KS.specialId],
-    makeDefault: true,
-  });
-  foundry.documents.collections.Items.registerSheet(PF1KS.moduleId, TacticSheet, {
-    label: game.i18n.localize("PF1KS.Sheet.Tactic"),
-    types: [PF1KS.tacticId],
-    makeDefault: true,
-  });
 
   // remove module buff targets from non module items
   for (const prop of ["buffTargetCategories", "contextNoteCategories"]) {
@@ -504,7 +419,7 @@ Hooks.on("updateScene", (scene, updateData) => {
 });
 
 // module migrations, item browser, hex tooltip setup, final kingdom actor prep
-Hooks.once("pf1PostReady", () => {
+Hooks.once("pf1.ready", () => {
   moduleDataMigration();
 
   if (!game.modules.get("lib-wrapper")?.active && game.user.isGM) {

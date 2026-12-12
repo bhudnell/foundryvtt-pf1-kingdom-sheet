@@ -1,4 +1,4 @@
-export class BaseActor extends pf1.documents.actor.ActorBasePF {
+export class BaseActor extends pf1.documents.ActorPF {
   _configure(options = {}) {
     super._configure(options);
 
@@ -281,7 +281,7 @@ export class BaseActor extends pf1.documents.actor.ActorBasePF {
 
       const conditionNotes = [];
       for (const note of mechanic.contextNotes ?? []) {
-        conditionNotes.push(new pf1.components.ContextNote(note, { parent: this }));
+        conditionNotes.push(new pf1.models.components.ContextNote(note, { parent: this }));
       }
       allNotes.push({ notes: conditionNotes, item: null });
     }

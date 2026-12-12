@@ -147,7 +147,7 @@ function resolveTargetPath(type, target) {
   return null;
 }
 
-export function getChangeFlat(result, target, modifierType, value, actor) {
+export function getChangeFlat(target, result, { type, value, actor }) {
   if (!target.startsWith(pf1ks.config.changePrefix)) {
     return result;
   }

@@ -1,11 +1,18 @@
 import { HexStore } from "../../canvas/hexStore.mjs";
+import { kingdomId } from "../../config/config.mjs";
 import { computeHexEffects } from "../../util/terrain.mjs";
 import { findLargestSmallerNumber, renameKeys } from "../../util/utils.mjs";
 
 const GRID_COLS = 6;
 const GRID_ROWS = 6;
 
-export class KingdomSheet extends pf1.applications.actor.ActorSheetPF {
+export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
+  static SHEET_CONFIG = {
+    label: "PF1KS.Sheet.Kingdom",
+    types: [kingdomId],
+    makeDefault: true,
+  };
+
   static get defaultOptions() {
     const options = super.defaultOptions;
     return {

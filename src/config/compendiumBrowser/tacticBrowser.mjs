@@ -3,6 +3,7 @@ import { tacticId } from "../config.mjs";
 const commonFilters = pf1.applications.compendiumBrowser.filters.common;
 
 class TacticFilter extends pf1.applications.compendiumBrowser.filters.BaseFilter {
+  static id = "tactic";
   static label = "PF1KS.TacticStuff";
   static type = tacticId;
 }

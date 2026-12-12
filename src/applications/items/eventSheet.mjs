@@ -1,6 +1,12 @@
+import { kingdomEventId, settlementEventId } from "../../config/config.mjs";
 import { ItemBaseSheet } from "./itemBaseSheet.mjs";
 
 export class EventSheet extends ItemBaseSheet {
+  static SHEET_CONFIG = {
+    types: [kingdomEventId, settlementEventId],
+    makeDefault: true,
+  };
+
   async getData(options = {}) {
     const itemData = this.item.system;
     const context = await super.getData(options);

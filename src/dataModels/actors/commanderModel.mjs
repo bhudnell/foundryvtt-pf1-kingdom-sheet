@@ -3,7 +3,7 @@ export class CommanderModel extends foundry.abstract.DataModel {
     const fields = foundry.data.fields;
 
     return {
-      actor: new fields.ForeignDocumentField(pf1.documents.actor.ActorPF),
+      actor: new fields.ForeignDocumentField(pf1.documents.ActorPF),
       kingdomLeader: new fields.BooleanField({ initial: false }),
     };
   }
@@ -25,9 +25,16 @@ export class CommanderModel extends foundry.abstract.DataModel {
       return 0;
     }
 
-    const { soldier, sol } = this.actor.system.skills.pro.subSkills ?? {};
+    const { soldier, sol } = this.actor.itemTypes.skill.reduce((acc, skill) => {
+      const id = skill.system.identifier;
+      if (["soldier", "sol"].includes(id)) {
+        acc[id] = skill;
+      }
 
-    return soldier?.rank ?? sol?.rank ?? 0;
+      return acc;
+    }, {});
+
+    return soldier?.system.rank ?? sol?.system.rank ?? 0;
   }
 
   get hd() {

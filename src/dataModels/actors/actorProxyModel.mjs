@@ -4,7 +4,7 @@ export class ActorProxyModel extends foundry.abstract.DataModel {
 
     return {
       id: new fields.StringField({ required: true, nullable: false, blank: false }),
-      actor: new fields.ForeignDocumentField(pf1.documents.actor.ActorBasePF, { required: true }),
+      actor: new fields.ForeignDocumentField(pf1.documents.ActorPF, { required: true }),
     };
   }
 }

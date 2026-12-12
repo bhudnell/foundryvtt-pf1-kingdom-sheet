@@ -11,7 +11,7 @@ function randomColor() {
     .join("")}`;
 }
 
-export class KingdomModel extends foundry.abstract.TypeDataModel {
+export class KingdomModel extends pf1.models.actor.abstract.BaseActorModel {
   static defineSchema() {
     const fields = foundry.data.fields;
     return {

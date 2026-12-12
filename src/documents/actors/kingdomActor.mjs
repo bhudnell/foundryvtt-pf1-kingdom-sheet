@@ -309,7 +309,7 @@ export class KingdomActor extends BaseActor {
         ? game.i18n.localize("PF1KS.Improvements")
         : pf1ks.config[change.sourceType][change.sourceId].name;
       change.formula = Math.floor(change.formula);
-      changes.push(new pf1.components.ItemChange(change));
+      changes.push(new pf1.models.components.Change(change));
     }
 
     // settlements

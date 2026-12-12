@@ -215,7 +215,7 @@ export class ArmyActor extends BaseActor {
 
       for (const change of mechanic.changes ?? []) {
         const changeData = { ...change, flavor: condition.name };
-        const changeObj = new pf1.components.ItemChange(changeData);
+        const changeObj = new pf1.models.components.Change(changeData);
         changes.push(changeObj);
       }
     }

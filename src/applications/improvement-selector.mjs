@@ -1,7 +1,7 @@
 import { moduleId } from "../config/config.mjs";
 import { validateImprovement } from "../util/terrain.mjs";
 
-export class ImprovementSelector extends pf1.applications.ActorTraitSelector {
+export class ImprovementSelector extends pf1.applications.TraitSelector {
   static PARTS = foundry.utils.mergeObject(
     super.PARTS,
     {

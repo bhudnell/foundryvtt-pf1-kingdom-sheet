@@ -1,6 +1,12 @@
+import { buildingId } from "../../config/config.mjs";
 import { ItemBaseSheet } from "./itemBaseSheet.mjs";
 
 export class BuildingSheet extends ItemBaseSheet {
+  static SHEET_CONFIG = {
+    types: [buildingId],
+    makeDefault: true,
+  };
+
   async getData(options = {}) {
     const itemData = this.item.system;
     const context = await super.getData(options);

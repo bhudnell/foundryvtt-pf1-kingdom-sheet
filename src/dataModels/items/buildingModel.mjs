@@ -1,10 +1,18 @@
+import { buildingId } from "../../config/config.mjs";
 import { ItemBaseModel } from "./itemBaseModel.mjs";
 
 export class BuildingModel extends ItemBaseModel {
+  static metadata = Object.freeze({
+    ...super.metadata,
+    type: buildingId,
+    label: "PF1KS.Sheet.Building",
+  });
+
   static defineSchema() {
     const fields = foundry.data.fields;
 
     const schema = {
+      ...super.defineSchema(),
       districtId: new fields.StringField(),
       type: new fields.StringField({ choices: Object.keys(pf1ks.config.buildingTypes) }),
       customLotSize: new fields.NumberField({ integer: true, min: 0, initial: 1, nullable: false }),
@@ -21,7 +29,6 @@ export class BuildingModel extends ItemBaseModel {
       // TODO deprecated for v4, remove eventually
       settlementId: new fields.StringField(),
     };
-    this.addDefaultSchemaFields(schema);
 
     return schema;
   }

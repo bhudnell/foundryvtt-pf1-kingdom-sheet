@@ -68,7 +68,7 @@ export function keepUpdateArray(sourceObj, targetObj, keepPath) {
   foundry.utils.setProperty(targetObj, keepPath, newArray);
 }
 
-export class DefaultChange extends pf1.components.ItemChange {
+export class DefaultChange extends pf1.models.components.Change {
   constructor(formula, target, flavor, options = {}) {
     const data = {
       formula,

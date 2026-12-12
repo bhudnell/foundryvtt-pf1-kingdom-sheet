@@ -1,8 +1,24 @@
 export class ItemBaseModel extends foundry.abstract.TypeDataModel {
-  static addDefaultSchemaFields(schema) {
+  // TODO whats actually needed here?
+  static metadata = Object.freeze({
+    type: null,
+    label: null,
+    /**
+     * Physical
+     */
+    isPhysical: false,
+    classAssociation: false,
+    supplementLevel: false,
+    /**
+     * Naturally passive?
+     */
+    passive: false,
+  });
+
+  static defineSchema() {
     const fields = foundry.data.fields;
 
-    Object.assign(schema, {
+    const schema = {
       // uses: new fields.SchemaField({
       //   per: new fields.StringField({ required: true, initial: "" }),
       //   value: new fields.NumberField({ required: true, initial: 0 }),
@@ -42,7 +58,9 @@ export class ItemBaseModel extends foundry.abstract.TypeDataModel {
       //     publisher: new fields.StringField({ initial: "" }),
       //   })
       // ),
-    });
+    };
+
+    return schema;
   }
 
   prepareDerivedData() {}

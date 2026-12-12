@@ -1,4 +1,4 @@
-export class ItemBaseSheet extends pf1.applications.item.ItemSheetPF {
+export class ItemBaseSheet extends pf1.applications.item.abstract.ItemSheetPF {
   static get defaultOptions() {
     const options = super.defaultOptions;
     return {

@@ -1,7 +1,7 @@
 import { ActorProxyModel } from "./actorProxyModel.mjs";
 import { CommanderModel } from "./commanderModel.mjs";
 
-export class ArmyModel extends foundry.abstract.TypeDataModel {
+export class ArmyModel extends pf1.models.actor.abstract.BaseActorModel {
   static defineSchema() {
     const fields = foundry.data.fields;
     return {

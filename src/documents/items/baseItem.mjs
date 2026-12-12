@@ -1,6 +1,6 @@
 import { keepUpdateArray } from "../../util/utils.mjs";
 
-export class BaseItemKS extends pf1.documents.item.ItemPF {
+export class BaseItemKS extends pf1.documents.ItemPF {
   static system = Object.freeze({
     hasChanges: true,
     subtypeName: false,

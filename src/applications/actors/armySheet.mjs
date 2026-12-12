@@ -1,4 +1,12 @@
-export class ArmySheet extends pf1.applications.actor.ActorSheetPF {
+import { armyId } from "../../config/config.mjs";
+
+export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
+  static SHEET_CONFIG = {
+    label: "PF1KS.Sheet.Army",
+    types: [armyId],
+    makeDefault: true,
+  };
+
   static get defaultOptions() {
     const options = super.defaultOptions;
     return {

@@ -24,7 +24,7 @@ export function defineLeader(role, bonusType, skillBonusType) {
           required: true,
           readonly: true,
         }),
-        actor: new fields.ForeignDocumentField(pf1.documents.actor.ActorPF),
+        actor: new fields.ForeignDocumentField(pf1.documents.ActorPF),
         role: new fields.StringField({ choices: Object.keys(pf1ks.config.leadershipRoles) }),
         bonusType: new fields.StringField({ choices: Object.keys(pf1ks.config.leadershipBonusOptions) }),
         skillBonusType: new fields.StringField({ choices: Object.keys(pf1ks.config.leadershipSkillBonuses) }),

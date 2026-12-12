@@ -1,4 +1,12 @@
-export class SettlementLiteSheet extends pf1.applications.actor.ActorSheetPF {
+import { settlementLiteId } from "../../config/config.mjs";
+
+export class SettlementLiteSheet extends pf1.applications.actor.abstract.ActorSheetPF {
+  static SHEET_CONFIG = {
+    label: "PF1KS.Sheet.SettlementLite",
+    types: [settlementLiteId],
+    makeDefault: true,
+  };
+
   constructor(actor, options) {
     options.tabs = [
       {

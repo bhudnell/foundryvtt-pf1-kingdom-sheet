@@ -2,7 +2,7 @@ import { ActorProxyModel } from "./actorProxyModel.mjs";
 import { DistrictModel } from "./districtModel.mjs";
 import { MagicItemModel } from "./magicItemModel.mjs";
 
-export class SettlementLiteModel extends foundry.abstract.TypeDataModel {
+export class SettlementLiteModel extends pf1.models.actor.abstract.BaseActorModel {
   static defineSchema() {
     const fields = foundry.data.fields;
 

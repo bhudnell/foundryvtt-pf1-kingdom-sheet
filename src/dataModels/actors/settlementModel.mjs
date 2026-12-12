@@ -1,7 +1,9 @@
 import { ActorProxyModel } from "./actorProxyModel.mjs";
 import { DistrictModel } from "./districtModel.mjs";
 
-export class SettlementModel extends foundry.abstract.TypeDataModel {
+// TODO maybe make my own base actor model and have that extend pf1.models.actor.abstract.BaseActorModel
+// and this model extend my base
+export class SettlementModel extends pf1.models.actor.abstract.BaseActorModel {
   static defineSchema() {
     const fields = foundry.data.fields;
 

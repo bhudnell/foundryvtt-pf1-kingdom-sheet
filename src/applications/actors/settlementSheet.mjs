@@ -1,9 +1,16 @@
+import { settlementId } from "../../config/config.mjs";
 import { keepUpdateArray } from "../../util/utils.mjs";
 
 const GRID_COLS = 6;
 const GRID_ROWS = 6;
 
-export class SettlementSheet extends pf1.applications.actor.ActorSheetPF {
+export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetPF {
+  static SHEET_CONFIG = {
+    label: "PF1KS.Sheet.Settlement",
+    types: [settlementId],
+    makeDefault: true,
+  };
+
   // data for building grid drag/drop
   _dragDropData = null;
 

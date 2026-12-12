@@ -3,6 +3,7 @@ import { settlementEventId } from "../config.mjs";
 const commonFilters = pf1.applications.compendiumBrowser.filters.common;
 
 class SettlementEventFilter extends pf1.applications.compendiumBrowser.filters.CheckboxFilter {
+  static id = "settlementEvent";
   static label = "PF1.Type";
   static type = settlementEventId;
   static indexField = "system.subType";

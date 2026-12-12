@@ -3,6 +3,7 @@ import { featureId } from "../config.mjs";
 const commonFilters = pf1.applications.compendiumBrowser.filters.common;
 
 class FeatureFilter extends pf1.applications.compendiumBrowser.filters.CheckboxFilter {
+  static id = "feature";
   static label = "PF1.Type";
   static type = featureId;
   static indexField = "system.subType";
