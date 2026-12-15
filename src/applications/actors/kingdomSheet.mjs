@@ -470,12 +470,12 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
   static _rollKingdomStat(event, target) {
     event.preventDefault();
     const kingdomStat = target.closest(".kingdom-stat").dataset.kingdomStat;
-    this.actor.rollKingdomStat(kingdomStat, { actor: this.actor });
+    this.actor.system.rollKingdomStat(kingdomStat);
   }
 
   static _rollEventChance(event, target) {
     event.preventDefault();
-    this.actor.rollEvent({ actor: this.actor });
+    this.actor.system.rollEvent();
   }
 
   static _createViceroy(event, target) {

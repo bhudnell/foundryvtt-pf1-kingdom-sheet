@@ -1,3 +1,8 @@
+## For this release
+
+- convert leadership into items like system did for skills
+-
+
 # For future releases
 
 ## Misc
