@@ -1,3 +1,6 @@
+import { syncManager } from "../../util/syncManager.mjs";
+import { asSignedPercent, capitalize } from "../../util/utils.mjs";
+
 import { ActorProxyModel } from "./actorProxyModel.mjs";
 import { DistrictModel } from "./districtModel.mjs";
 
@@ -94,6 +97,34 @@ export class SettlementModel extends pf1.models.actor.abstract.BaseActorModel {
     for (const stat of Object.keys(pf1ks.config.settlementKingdomStats)) {
       this.kingdomStats[stat] = 0;
     }
+  }
+
+  /**
+   * TODO do we need anything here? system does for items with resources, spells, classes, skills
+   *
+   * Prepare data dependent on items being ready.
+   *
+   * Called after embedded data is ready but before any other preparation is done to them.
+   *
+   * Called before {@link _prepareIntermediateData}
+   */
+  _prepareDependentData() {
+    super._prepareDependentData();
+  }
+
+  /**
+   * TODO do we need anything here? system does for carry weight
+   *
+   * Prepare data after item dependent data is prepared.
+   *
+   * This is before changes are applied and before prepareDerivedData()
+   */
+  _prepareIntermediateData() {
+    super._prepareIntermediateData();
+  }
+
+  _prepareChanges(changes) {
+    super._prepareChanges(changes);
   }
 
   prepareDerivedData() {
@@ -193,5 +224,291 @@ export class SettlementModel extends pf1.models.actor.abstract.BaseActorModel {
         total: settlementTotal,
       };
     }
+  }
+
+  _preparePostChanges() {
+    // magic items
+    for (const magicItem of Object.values(this.magicItems)) {
+      magicItem.max = Math.floor(magicItem.max * (1 + magicItem.increase / 100));
+
+      const missing = magicItem.max - magicItem.items.length;
+      if (missing > 0) {
+        magicItem.items.push(...Array(missing).fill(null));
+      }
+    }
+
+    // maxBaseValue and purchaseLimit total update based in increase
+    for (const attr of ["maxBaseValue", "purchaseLimit"]) {
+      const { total, increase } = this.attributes[attr];
+
+      this.attributes[attr].total = Math.floor(total * (1 + increase / 100));
+    }
+
+    // base value adjustment
+    if (this.attributes.baseValue.total > this.attributes.maxBaseValue.total) {
+      this.attributes.baseValue.total = this.attributes.maxBaseValue.total;
+      this.attributes.baseValue.overridden = true;
+    }
+
+    for (const modifier of Object.keys(pf1ks.config.settlementModifiers)) {
+      // take higher of settlement modifiers and kingdom modifiers
+      const kingdom = this.kingdom?.actor?.system;
+      if (kingdom?.settings.optionalRules.kingdomModifiers) {
+        this.modifiers[modifier].total = Math.max(
+          this.modifiers[modifier].settlementTotal,
+          kingdom?.modifiers?.[modifier].total ?? 0
+        );
+      }
+    }
+
+    // overlapping buildings check TODO should this go to another function?
+    const updates = [];
+    const gridBuildings = this.itemTypes[pf1ks.config.buildingId].filter((b) => b.inGrid);
+    for (const building of gridBuildings) {
+      const districtBuildings = gridBuildings.filter(
+        (db) => db.system.districtId === building.system.districtId && db.id !== building.id
+      );
+
+      const overlaps = districtBuildings.some(
+        (other) =>
+          !(
+            building.system.x + building.system.width <= other.system.x || // is left of other
+            other.system.x + other.system.width <= building.system.x || // is right of other
+            building.system.y + building.system.height <= other.system.y || // is above other
+            other.system.y + other.system.height <= building.system.y // is below other
+          )
+      );
+
+      if (overlaps) {
+        updates.push({
+          _id: building.id,
+          system: {
+            x: null,
+            y: null,
+          },
+        });
+      }
+    }
+    this.updateEmbeddedDocuments("Item", updates);
+  }
+
+  _finalizeData() {
+    if (!this.parent.isToken && !syncManager.active) {
+      syncManager.run(this, () => {
+        this._syncKingdom();
+      });
+    }
+  }
+
+  _syncKingdom() {
+    const kingdom = this.kingdom?.actor;
+    if (kingdom) {
+      syncManager.prepare(kingdom);
+      kingdom.system._syncSettlements();
+    }
+  }
+
+  /**
+   * TODO needed? seems like its for refreshing some data?
+   *
+   * Called just before the first change is applied, and after every change is applied.
+   * Sets additional variables (such as spell range)
+   */
+  _refreshDerivedData() {
+    super._refreshDerivedData();
+  }
+
+  getChangeTargets(fullTarget, type, value) {
+    const re = /^(?<prefix>[\w-]+)_(?<target>.+)$/.exec(fullTarget);
+    const { prefix, target } = re?.groups ?? {};
+
+    if (prefix !== pf1ks.config.changePrefix) {
+      return [];
+    }
+
+    const result = [];
+    switch (target) {
+      // kingdom stats
+      case "consumption":
+      case "economy":
+      case "loyalty":
+      case "stability":
+      case "fame":
+      case "infamy":
+      case "bpStorage":
+      case "bonusBP":
+        result.push(`system.kingdomStats.${target}`);
+        break;
+
+      // settlement modifiers
+      case "corruption":
+      case "crime":
+      case "productivity":
+      case "law":
+      case "lore":
+      case "society":
+        result.push(`system.modifiers.${target}.total`, `system.modifiers.${target}.settlementTotal`);
+        break;
+
+      // settlement attributes
+      case "danger":
+      case "spellcasting":
+      case "defense":
+      case "baseValue":
+        result.push(`system.attributes.${target}.total`);
+        break;
+      case "maxBaseValue":
+      case "purchaseLimit":
+        result.push(`system.attributes.${target}.increase`);
+        break;
+
+      // magic items
+      case "magic_item_availability":
+        result.push(
+          "system.magicItems.minor.increase",
+          "system.magicItems.medium.increase",
+          "system.magicItems.major.increase"
+        );
+        break;
+      case "magic_item_minor":
+        result.push("system.magicItems.minor.max");
+        break;
+      case "magic_item_medium":
+        result.push("system.magicItems.medium.max");
+        break;
+      case "magic_item_major":
+        result.push("system.magicItems.major.max");
+        break;
+    }
+
+    return result;
+  }
+
+  getSourceDetails(path, sources) {
+    super.getSourceDetails(path, sources);
+
+    // magic items
+    const miRE = /^system\.magicItems\.(?<mi>\w+)\.max$/.exec(path);
+    if (miRE) {
+      const { mi } = miRE.groups;
+
+      if (this.magicItems[mi].increase) {
+        const changeGrp = this.sourceInfo[`system.magicItems.${mi}.increase`] ?? {};
+        sources.push(
+          ...Object.values(changeGrp)
+            .flat()
+            .filter((src) => src.operator !== "add" || src.value !== 0)
+            .map((src) => ({
+              name: this.constructor._getSourceLabel(src).replace(/[[\]]/g, ""),
+              value: asSignedPercent(src.value),
+            }))
+        );
+        sources.push({
+          name: game.i18n.localize(this.magicItems[mi].increase > 0 ? "PF1KS.Increase" : "PF1KS.Decrease"),
+          value: game.i18n.format("PF1KS.IncreaseTotal", {
+            increase: asSignedPercent(this.magicItems[mi].increase),
+            total: this.magicItems[mi].max,
+          }),
+        });
+      }
+    }
+
+    // attributes
+    const sAttrRE = /^system\.attributes\.(?<attr>\w+)\.total$/.exec(path);
+    if (sAttrRE) {
+      const { attr } = sAttrRE.groups;
+      const isPercent = ["maxBaseValue", "purchaseLimit"].includes(attr);
+
+      if (this.attributes[attr].government) {
+        sources.unshift({
+          name: game.i18n.localize("PF1KS.GovernmentLabel"),
+          value: this.attributes[attr].government,
+        });
+      }
+      if (this.attributes[attr].size) {
+        sources.unshift({
+          name: game.i18n.localize("PF1.Size"),
+          value: this.attributes[attr].size,
+        });
+      }
+      if (this.attributes[attr].increase) {
+        const changeGrp = this.sourceInfo[`system.attributes.${attr}.increase`] ?? {};
+        sources.push(
+          ...Object.values(changeGrp)
+            .flat()
+            .filter((src) => src.operator !== "add" || src.value !== 0)
+            .map((src) => ({
+              name: this.constructor._getSourceLabel(src).replace(/[[\]]/g, ""),
+              value: asSignedPercent(src.value),
+            }))
+        );
+        sources.push({
+          name: game.i18n.localize(this.attributes[attr].increase > 0 ? "PF1KS.Increase" : "PF1KS.Decrease"),
+          value: game.i18n.format("PF1KS.IncreaseTotal", {
+            increase: asSignedPercent(this.attributes[attr].increase),
+            total: this.attributes[attr].total,
+          }),
+        });
+      }
+      // override handling for any field that has a max value (currently just baseValue)
+      if (this.attributes[attr].overridden) {
+        sources.push({
+          name: game.i18n.localize(`PF1KS.Max${capitalize(attr)}`),
+          value: game.i18n.format("PF1.SetTo", { value: this.attributes[attr].total }),
+        });
+      }
+    }
+
+    // modifiers
+    const sModRE = /^system\.modifiers\.(?<mod>\w+)\.total$/.exec(path);
+    if (sModRE) {
+      const { mod } = sModRE.groups;
+
+      if (this.modifiers[mod].kingdomAlignment) {
+        sources.unshift({
+          name: game.i18n.localize("PF1KS.KingdomAlignment"),
+          value: this.modifiers[mod].kingdomAlignment,
+        });
+      }
+      if (this.modifiers[mod].kingdomGovernment) {
+        sources.unshift({
+          name: game.i18n.localize("PF1KS.KingdomGovernment"),
+          value: this.modifiers[mod].kingdomGovernment,
+        });
+      }
+      if (this.modifiers[mod].alignment) {
+        sources.unshift({
+          name: game.i18n.localize("PF1.Alignment"),
+          value: this.modifiers[mod].alignment,
+        });
+      }
+      if (this.modifiers[mod].government) {
+        sources.unshift({
+          name: game.i18n.localize("PF1KS.GovernmentLabel"),
+          value: this.modifiers[mod].government,
+        });
+      }
+      if (this.modifiers[mod].size) {
+        sources.unshift({
+          name: game.i18n.localize("PF1.Size"),
+          value: this.modifiers[mod].size,
+        });
+      }
+      // remove if moving kingdom modifier override into prepareTypeChanges TODO what this mean?
+      if (this.modifiers[mod].total > this.modifiers[mod].settlementTotal) {
+        sources.push({
+          name: game.i18n.localize("PF1KS.KingdomModifier"),
+          value: game.i18n.format("PF1.SetTo", { value: this.modifiers[mod].total }),
+        });
+      }
+    }
+  }
+
+  /**
+   * Roll data
+   */
+  // TODO needed?
+  getRollData(options = {}) {
+    return super.getRollData(options);
   }
 }
