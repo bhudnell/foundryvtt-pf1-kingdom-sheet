@@ -2,11 +2,12 @@
   "trailingComma": "es5",
   "printWidth": 120,
   "tabWidth": 2,
+  "plugins": ["@poliklot/prettier-plugin-handlebars"],
   "overrides": [
     {
-      "files": "**/*.hbs",
+      "files": ["*.hbs"],
       "options": {
-        "parser": "angular"
+        "parser": "handlebars"
       }
     }
   ]
