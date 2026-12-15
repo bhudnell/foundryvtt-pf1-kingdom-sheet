@@ -12,7 +12,13 @@
   ],
 
   "esmodules": ["src/main.mjs"],
-  "styles": ["styles/common.css", "styles/actor.css", "styles/item.css", "styles/app.css"],
+  "styles": [
+    "styles/common.css",
+    "styles/actor.css",
+    "styles/item.css",
+    "styles/app.css",
+    "styles/rpg-awesome.min.css"
+  ],
 
   "documentTypes": {
     "Actor": {
