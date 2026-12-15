@@ -1,0 +1,43 @@
+<section>
+  <fieldset class="misc-settings">
+    <legend>{{localize "PF1.Options"}}</legend>
+
+    {{#each options}}
+      <div class="form-group stacked">
+        <label class="checkbox">
+          <input
+            class="{{ name }}"
+            type="checkbox"
+            name="system.settings.{{ name }}"
+            {{checked value}}
+          />
+          {{ label }}
+        </label>
+      </div>
+    {{/each}}
+  </fieldset>
+
+  <fieldset>
+    <legend>{{localize "PF1KS.OptionalRules"}}</legend>
+
+    {{#each optionalRules}}
+      <div class="form-group stacked">
+        <label class="checkbox">
+          <input
+            class="{{ name }}"
+            type="checkbox"
+            name="system.settings.optionalRules.{{ name }}"
+            {{checked value}}
+          />
+          {{ label }}
+        </label> <a data-action="journal" data-uuid="{{ compendiumEntry }}"> <i class="fa-solid fa-book"></i> </a>
+      </div>
+    {{/each}}
+  </fieldset>
+
+  <fieldset>
+    <legend>{{ hexColor.label }}</legend>
+
+    <color-picker class="hex-color" name="system.settings.color" value="{{ hexColor.value }}" />
+  </fieldset>
+</section>

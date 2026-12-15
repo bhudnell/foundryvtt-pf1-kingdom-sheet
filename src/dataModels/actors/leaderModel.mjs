@@ -19,10 +19,11 @@ export function defineLeader(role, bonusType, skillBonusType) {
 
       return {
         id: new fields.StringField({
+          nullable: false,
           blank: false,
-          initial: () => foundry.utils.randomID(),
           required: true,
           readonly: true,
+          initial: () => foundry.utils.randomID(),
         }),
         actor: new fields.ForeignDocumentField(pf1.documents.ActorPF),
         role: new fields.StringField({ choices: Object.keys(pf1ks.config.leadershipRoles) }),
@@ -92,50 +93,50 @@ export function defineLeader(role, bonusType, skillBonusType) {
 
       let ranks = 0;
 
-      const { soldier, sol, merchant, mer } = this.actor.system.skills.pro.subSkills ?? {};
+      const { soldier, sol, merchant, mer } = this.actor.system.skills.profession.subSkills ?? {};
 
       switch (this.role) {
         case "ruler":
-          ranks = this.actor.system.skills.kno.rank;
+          ranks = this.actor.system.skills.knowledge.subSkills.nobility.rank;
           break;
         case "consort":
-          ranks = this.actor.system.skills.kno.rank;
+          ranks = this.actor.system.skills.knowledge.subSkills.nobility.rank;
           break;
         case "heir":
-          ranks = this.actor.system.skills.kno.rank;
+          ranks = this.actor.system.skills.knowledge.subSkills.nobility.rank;
           break;
         case "councilor":
-          ranks = this.actor.system.skills.klo.rank;
+          ranks = this.actor.system.skills.knowledge.subSkills.local.rank;
           break;
         case "general":
           ranks = soldier?.rank ?? sol?.rank ?? 0;
           break;
         case "diplomat":
-          ranks = this.actor.system.skills.dip.rank;
+          ranks = this.actor.system.skills.diplomacy.rank;
           break;
         case "priest":
-          ranks = this.actor.system.skills.kre.rank;
+          ranks = this.actor.system.skills.knowledge.subSkills.religion.rank;
           break;
         case "magister":
-          ranks = this.actor.system.skills.kar.rank;
+          ranks = this.actor.system.skills.knowledge.subSkills.arcana.rank;
           break;
         case "marshal":
-          ranks = this.actor.system.skills.sur.rank;
+          ranks = this.actor.system.skills.survival.rank;
           break;
         case "enforcer":
-          ranks = this.actor.system.skills.int.rank;
+          ranks = this.actor.system.skills.intimidate.rank;
           break;
         case "spymaster":
-          ranks = this.actor.system.skills.sen.rank;
+          ranks = this.actor.system.skills.senseMotive.rank;
           break;
         case "treasurer":
           ranks = merchant?.rank ?? mer?.rank ?? 0;
           break;
         case "warden":
-          ranks = this.actor.system.skills.ken.rank;
+          ranks = this.actor.system.skills.knowledge.subSkills.engineering.rank;
           break;
         case "viceroy":
-          ranks = this.actor.system.skills.kge.rank;
+          ranks = this.actor.system.skills.knowledge.subSkills.geography.rank;
           break;
       }
 

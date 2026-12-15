@@ -1,94 +1,231 @@
 import { HexStore } from "../../canvas/hexStore.mjs";
-import { kingdomId } from "../../config/config.mjs";
+import { kingdomId, moduleId } from "../../config/config.mjs";
 import { computeHexEffects } from "../../util/terrain.mjs";
 import { findLargestSmallerNumber, renameKeys } from "../../util/utils.mjs";
-
-const GRID_COLS = 6;
-const GRID_ROWS = 6;
+import { KingdomSettings } from "../kingdom-settings.mjs";
 
 export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
+  static PRELOAD_TEMPLATES = [`modules/${moduleId}/templates/actors/limited-sheet.hbs`];
+
   static SHEET_CONFIG = {
     label: "PF1KS.Sheet.Kingdom",
     types: [kingdomId],
     makeDefault: true,
   };
 
-  static get defaultOptions() {
-    const options = super.defaultOptions;
-    return {
-      ...options,
-      classes: [...options.classes, "pf1ks", "kingdom"],
-      tabs: [
-        {
-          navSelector: "nav.tabs[data-group='primary']",
-          contentSelector: "section.primary-body",
-          initial: "summary",
-          group: "primary",
-        },
-      ],
-      scrollY: [...options.scrollY, ".subdetails-body"],
+  static DEFAULT_OPTIONS = {
+    classes: ["pf1ks", "kingdom"],
+    position: {
       height: 740,
       width: 680,
-    };
+    },
+    window: {
+      controls: [
+        {
+          icon: "fa-solid fa-gears",
+          label: "PF1.Settings",
+          action: "settings",
+          ownership: "OBSERVER",
+        },
+      ],
+    },
+    actions: {
+      toggleItemData: this._toggleItemData,
+
+      rollKingdomStat: this._rollKingdomStat,
+      rollEventChance: this._rollEventChance,
+
+      createViceroy: this._createViceroy,
+      deleteViceroy: this._deleteViceroy,
+
+      createSettlement: this._createSettlement,
+      editSettlement: this._editSettlement,
+      deleteSettlement: this._deleteSettlement,
+
+      createArmy: this._createArmy,
+      editArmy: this._editArmy,
+      deleteArmy: this._deleteArmy,
+
+      settings: this._onOpenSettings,
+    },
+  };
+
+  static PARTS = {
+    main: {
+      root: true,
+      template: `modules/${moduleId}/templates/actors/kingdom-sheet.hbs`,
+    },
+    summary: {
+      template: `modules/${moduleId}/templates/actors/kingdom/summary.hbs`,
+    },
+    leadership: {
+      template: `modules/${moduleId}/templates/actors/kingdom/leadership.hbs`,
+    },
+    settlements: {
+      template: `modules/${moduleId}/templates/actors/kingdom/settlements.hbs`,
+    },
+    terrain: {
+      template: `modules/${moduleId}/templates/actors/kingdom/terrain.hbs`,
+    },
+    events: {
+      template: `modules/${moduleId}/templates/actors/kingdom/events.hbs`,
+    },
+    armies: {
+      template: `modules/${moduleId}/templates/actors/kingdom/armies.hbs`,
+    },
+    notes: {
+      template: `modules/${moduleId}/templates/actors/components/notes.hbs`,
+    },
+  };
+
+  static TABS = {
+    primary: {
+      initial: "summary",
+      tabs: [
+        { id: "summary", label: "PF1.Summary" },
+        { id: "leadership", label: "PF1KS.LeadershipLabel" },
+        { id: "settlements", label: "PF1KS.Settlements" },
+        { id: "terrain", label: "PF1KS.TerrainLabel" },
+        { id: "events", label: "PF1KS.Events" },
+        { id: "armies", label: "PF1KS.Armies" },
+        { id: "notes", label: "PF1.Notes" },
+      ],
+    },
+  };
+
+  _initializeApplicationOptions(options) {
+    options = super._initializeApplicationOptions(options);
+
+    options.window.controls = options.window.controls.filter((o) => !["migrate"].includes(o.action));
+
+    return options;
   }
 
-  get template() {
-    return `modules/${pf1ks.config.moduleId}/templates/actors/kingdom/${this.isEditable ? "edit" : "view"}.hbs`;
+  _configureRenderParts(options) {
+    if (this.limited) {
+      return {
+        limited: {
+          template: `modules/${moduleId}/templates/actors/limited-sheet.hbs`,
+          scrollable: [".biography"],
+        },
+      };
+    }
+
+    return super._configureRenderParts(options);
   }
 
-  async getData() {
+  async _prepareContext(options) {
+    console.error(KingdomSheet.DEFAULT_OPTIONS);
     const actor = this.actor;
-    const actorData = actor.system;
+    const system = actor.system;
+
+    const editable = this.isEditable;
+    const safeEditable = editable && !this.isFragile;
     const isOwner = actor.isOwner;
 
-    const data = {
-      ...this.actor,
-      owner: isOwner,
-      enrichedNotes: await foundry.applications.ux.TextEditor.implementation.enrichHTML(actorData.notes.value ?? "", {
-        rolldata: actor.getRollData(),
-        async: true,
-        secrets: this.object.isOwner,
-        relativeTo: this.actor,
-      }),
-      editable: this.isEditable,
+    const context = {
+      editable: safeEditable,
+      isOwner,
+      locked: !safeEditable,
+      edit: safeEditable && this.isEdit,
+      play: safeEditable && this.isPlay,
+
+      actor,
+      system,
+      fields: actor.system.schema.fields,
+
+      limited: this.limited,
       cssClass: isOwner ? "editable" : "locked",
+      tabs: {},
     };
 
+    for (const groupId of Object.keys(this.constructor.TABS)) {
+      context.tabs[groupId] = this._prepareTabs(groupId);
+    }
+
+    return context;
+  }
+
+  async _preparePartContext(partId, context, options) {
+    switch (partId) {
+      case "summary":
+        this._prepareSummary(context);
+        break;
+      case "leadership":
+        this._prepareLeadership(context);
+        break;
+      case "settlements":
+        this._prepareSettlements(context);
+        break;
+      case "terrain":
+        this._prepareTerrain(context);
+        break;
+      case "events":
+        this._prepareEvents(context);
+        break;
+      case "armies":
+        this._prepareArmies(context);
+        break;
+      case "notes":
+        this._prepareNotes(context);
+        break;
+    }
+
+    return context;
+  }
+
+  _prepareSummary(context) {
     // selectors
-    data.alignmentOptions = pf1.config.alignments;
-    data.governmentOptions = pf1ks.config.kingdomGovernments;
-    data.holidayOptions = pf1ks.config.edicts.holiday;
-    data.promotionOptions = pf1ks.config.edicts.promotion;
-    data.taxationOptions = pf1ks.config.edicts.taxation;
+    context.alignmentOptions = pf1.config.alignments;
+    context.governmentOptions = pf1ks.config.kingdomGovernments;
+    context.holidayOptions = pf1ks.config.edicts.holiday;
+    context.promotionOptions = pf1ks.config.edicts.promotion;
+    context.taxationOptions = pf1ks.config.edicts.taxation;
 
     // summary
-    data.governmentLabel = pf1ks.config.kingdomGovernments[actorData.government];
+    context.governmentLabel = pf1ks.config.kingdomGovernments[context.system.government];
 
     // kingdom stats
-    data.stats = [];
+    context.stats = [];
     for (const [stat, label] of Object.entries(pf1ks.config.kingdomStats)) {
-      data.stats.push({ id: stat, label, value: actorData[stat] });
+      context.stats.push({ id: stat, label, value: context.system[stat] });
     }
 
     // kingdom modifiers
-    data.modifiers = Object.entries(pf1ks.config.settlementModifiers).map(([key, label]) => ({
+    context.modifiers = Object.entries(pf1ks.config.settlementModifiers).map(([key, label]) => ({
       id: key,
-      value: actorData.modifiers[key],
+      value: context.system.modifiers[key],
       label,
     }));
 
     // actions per turn
     const sizeBonus = findLargestSmallerNumber(
       Object.keys(pf1ks.config.actionsPerTurn).map((k) => Number(k)),
-      actorData.size || 1
+      context.system.size || 1
     );
     const { fame, ...perTurnRaw } = pf1ks.config.actionsPerTurn[sizeBonus];
     const perTurn = renameKeys(perTurnRaw, pf1ks.config.actionsPerTurnLabels);
-    data.perTurn = perTurn;
-    data.infinity = Infinity;
+    context.perTurn = perTurn;
+    context.infinity = Infinity;
 
+    // notifications
+    if (context.system.unrest > 10 && context.system.unrest < 20) {
+      context.unrestError = game.i18n.localize("PF1KS.UnrestWarning");
+    }
+    if (context.system.unrest > 19) {
+      context.unrestError = game.i18n.localize("PF1KS.UnrestError");
+    }
+    if (context.system.fame.base + context.system.infamy.base > fame) {
+      context.fameInfamyError = game.i18n.localize("PF1KS.FamyInfamyError");
+    }
+    if (context.system.fame.base + context.system.infamy.base < fame) {
+      context.fameInfamyError = game.i18n.localize("PF1KS.MissingFamyInfamyError");
+    }
+  }
+
+  _prepareLeadership(context) {
     // non-viceroy leadership
-    data.leaders = Object.entries(actorData.leadership).reduce((acc, [key, leader]) => {
+    context.leaders = Object.entries(context.system.leadership).reduce((acc, [key, leader]) => {
       if (key === "viceroys") {
         return acc;
       }
@@ -105,8 +242,8 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
         bonusTypeLabel: pf1ks.config.leadershipBonusOptions[leader.bonusType],
       };
       if (leader.role === "ruler") {
-        data.showSelector = actorData.size < 101;
-        data.bonusOptions = actorData.size < 26 ? pf1ks.config.kingdomStats : pf1ks.config.leadershipBonusTwoStats;
+        data.showSelector = context.system.size < 101;
+        data.bonusOptions = context.system.size < 26 ? pf1ks.config.kingdomStats : pf1ks.config.leadershipBonusTwoStats;
       } else if (leader.role === "spymaster") {
         data.showSelector = true;
         data.bonusOptions = pf1ks.config.kingdomStats;
@@ -117,7 +254,7 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
     }, []);
 
     // viceroys
-    data.viceroys = actorData.leadership.viceroys.map((viceroy) => {
+    context.viceroys = context.system.leadership.viceroys.map((viceroy) => {
       return {
         id: viceroy.id,
         roleLabel: pf1ks.config.leadershipRoles[viceroy.role],
@@ -137,67 +274,25 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
           (actor.type === "character" || actor.type === "npc")
       )
       .forEach((actor) => (leadershipOptions[actor.id] = actor.name));
-    data.validLeadershipOptions = leadershipOptions;
-
-    data.sections = this._prepareItems();
-
-    // settlements
-    data.settlements = this._prepareSettlements();
-
-    // events
-    data.eventChance = actorData.eventLastTurn ? 25 : 75;
-
-    // armies
-    data.armies = this._prepareArmies();
-
-    // settings
-    data.settings = this._prepareSettings();
-    data.optionalRules = this._prepareOptionalRules();
-    data.hexColor = {
-      label: pf1ks.config.settings.color,
-      value: actorData.settings.color,
-    };
-
-    // notifications
-    if (actorData.unrest > 10 && actorData.unrest < 20) {
-      data.unrestError = game.i18n.localize("PF1KS.UnrestWarning");
-    }
-    if (actorData.unrest > 19) {
-      data.unrestError = game.i18n.localize("PF1KS.UnrestError");
-    }
-    if (actorData.fame.base + actorData.infamy.base > fame) {
-      data.fameInfamyError = game.i18n.localize("PF1KS.FamyInfamyError");
-    }
-    if (actorData.fame.base + actorData.infamy.base < fame) {
-      data.fameInfamyError = game.i18n.localize("PF1KS.MissingFamyInfamyError");
-    }
-
-    return data;
+    context.validLeadershipOptions = leadershipOptions;
   }
 
-  activateListeners(html) {
-    super.activateListeners(html);
-
-    html.find(".governmentForms").on("change", (e) => this._onGovernmentToggle(e));
-    html.find(".secondRuler").on("change", (e) => this._onSecondRulerToggle(e));
-    html.find(".item-toggle-data").on("click", (e) => this._itemToggleData(e));
-
-    html.find(".kingdom-stat .rollable").on("click", (e) => this._onRollKingdomStat(e));
-    html.find(".event-chance .rollable").on("click", (e) => this._onRollEventChance(e));
-
-    html.find(".viceroy-create").on("click", (e) => this._onViceroyCreate(e));
-    html.find(".viceroy-delete").on("click", (e) => this._onViceroyDelete(e));
-
-    html.find(".settlement-create").on("click", (e) => this._onSettlementCreate(e));
-    html.find(".settlement-edit").on("click", (e) => this._onSettlementEdit(e));
-    html.find(".settlement-delete").on("click", (e) => this._onSettlementDelete(e));
-
-    html.find(".army-create").on("click", (e) => this._onArmyCreate(e));
-    html.find(".army-edit").on("click", (e) => this._onArmyEdit(e));
-    html.find(".army-delete").on("click", (e) => this._onArmyDelete(e));
+  _prepareSettlements(context) {
+    context.settlements = context.system.settlementProxies.map(({ id, actor }) => ({
+      id,
+      img: actor.img,
+      name: actor.name,
+      system: {
+        ...actor.system,
+        attributes: {
+          ...actor.system.attributes,
+          size: pf1ks.config.settlementSizes[actor.system.attributes.size],
+        },
+      },
+    }));
   }
 
-  _prepareItems() {
+  _prepareTerrain(context) {
     const createEffectTotals = () => ({
       economy: 0,
       loyalty: 0,
@@ -278,7 +373,7 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
       sceneItems.push(sceneItem);
     }
 
-    const terrainSections = [
+    context.terrain = [
       {
         id: "scenes",
         label: game.i18n.localize("PF1KS.Scenes"),
@@ -300,52 +395,38 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
       },
     ];
 
-    const eventsSections = Object.values(pf1.config.sheetSections.kingdomEvent).map((data) => ({ ...data }));
-    this.actor.itemTypes[pf1ks.config.kingdomEventId]
-      .map((i) => i)
-      .sort((a, b) => (a.sort || 0) - (b.sort || 0))
-      .forEach((e) => {
-        const section = eventsSections.find((section) => this._applySectionFilter(e, section));
-        if (section) {
-          section.items ??= [];
-          section.items.push({ ...e, id: e.id });
-        }
-      });
-    this.actor.system.settlementProxies
-      .flatMap((proxy) => proxy.actor.itemTypes[pf1ks.config.settlementEventId])
-      .map((i) => i)
-      .sort((a, b) => (a.sort || 0) - (b.sort || 0))
-      .forEach((e) => {
-        const section = eventsSections.find((section) => this._applySectionFilter(e, section));
-        if (section) {
-          section.items ??= [];
-          section.items.push({
-            ...e,
-            id: e.id,
-            settlementName: e.parent.name,
-          });
-        }
-      });
+    this._applyItemSectionFilters("terrain", context.terrain);
+  }
 
-    const categories = [
-      { key: "terrain", sections: terrainSections },
-      { key: "events", sections: eventsSections },
-    ];
-    for (const { key, sections } of categories) {
-      const set = this._filters.sections[key];
-      for (const section of sections) {
-        if (!section) {
-          continue;
-        }
-        section._hidden = set?.size > 0 && !set.has(section.id);
+  _prepareEvents(context) {
+    context.eventChance = context.system.eventLastTurn ? 25 : 75;
+
+    context.events = Object.values(pf1.config.sheetSections.kingdomEvent)
+      .map(this._cloneSection)
+      .sort((a, b) => a.sort - b.sort);
+
+    for (const i of this.actor.itemTypes[pf1ks.config.kingdomEventId]) {
+      const section = context.events.find((section) => this._applySectionFilter(i, section));
+      if (section) {
+        section.items.push(i);
+      }
+    }
+    for (const i of this.actor.system.settlementProxies.flatMap(
+      (proxy) => proxy.actor.itemTypes[pf1ks.config.settlementEventId]
+    )) {
+      i.settlementName = i.parent.name;
+
+      const section = context.events.find((section) => this._applySectionFilter(i, section));
+      if (section) {
+        section.items.push(i);
       }
     }
 
-    return { terrain: terrainSections, events: eventsSections };
+    this._applyItemSectionFilters("events", context.events);
   }
 
-  _prepareArmies() {
-    return this.actor.system.armies.map((army) => ({
+  _prepareArmies(context) {
+    context.armies = context.system.armies.map((army) => ({
       id: army.id,
       img: army.actor.img,
       name: army.actor.name,
@@ -353,63 +434,32 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
     }));
   }
 
-  _prepareSettlements() {
-    return this.actor.system.settlementProxies.map(({ id, actor }) => ({
-      id,
-      img: actor.img,
-      name: actor.name,
-      system: {
-        ...actor.system,
-        attributes: {
-          ...actor.system.attributes,
-          size: pf1ks.config.settlementSizes[actor.system.attributes.size],
-        },
-      },
-    }));
-  }
+  async _prepareNotes(context) {
+    const enrichOptions = {
+      secrets: this.actor.isOwner,
+      rollData: this.actor.rollData,
+      relativeTo: this.actor,
+      evaluate: false,
+    };
 
-  _prepareSettings() {
-    return Object.entries(this.actor.system.settings)
-      .filter(([_, value]) => typeof value === "boolean")
-      .map(([key, value]) => ({
-        name: key,
-        value,
-        label: pf1ks.config.settings[key],
-      }));
-  }
-
-  _prepareOptionalRules() {
-    return Object.entries(this.actor.system.settings.optionalRules)
-      .filter(([key, value]) => !["altSettlementSizes", "expandedSettlementModifiers"].includes(key))
-      .map(([key, value]) => ({
-        name: key,
-        value,
-        label: pf1ks.config.optionalRules[key],
-        compendiumEntry: pf1ks.config.compendiumEntries[key],
-      }));
-  }
-
-  _onGovernmentToggle(event) {
-    if (!event.target.checked) {
-      this.actor.update({ "system.government": "aut" });
-    }
-  }
-
-  _onSecondRulerToggle(event) {
-    if (event.target.checked) {
-      this.actor.update({ "system.leadership.consort": { bonusType: "", role: "ruler" } });
+    const notes = context.system.notes.value;
+    if (notes) {
+      context.notesHTML = await CONFIG.ux.TextEditor.enrichHTML(notes, enrichOptions);
     } else {
-      this.actor.update({ "system.leadership.consort": { bonusType: "loyalty", role: "consort" } });
+      const noDesc = "<p class='placeholder'>" + game.i18n.localize("PF1.NoNotes") + "</p>";
+      context.notesHTML = noDesc;
     }
   }
 
-  async _itemToggleData(event) {
+  /**
+   * Sheet Actions
+   */
+  static _toggleItemData(event, target) {
     event.preventDefault();
-    const el = event.currentTarget;
 
-    const itemId = el.closest(".item").dataset.itemId;
+    const itemId = target.closest(".item[data-item-id]").dataset.itemId;
     const item = this.actor.items.get(itemId);
-    const property = el.dataset.name;
+    const property = target.dataset.name;
 
     const updateData = { system: {} };
     foundry.utils.setProperty(updateData.system, property, !foundry.utils.getProperty(item.system, property));
@@ -417,18 +467,18 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
     item.update(updateData);
   }
 
-  async _onRollKingdomStat(event) {
+  static _rollKingdomStat(event, target) {
     event.preventDefault();
-    const kingdomStat = event.currentTarget.closest(".kingdom-stat").dataset.kingdomStat;
+    const kingdomStat = target.closest(".kingdom-stat").dataset.kingdomStat;
     this.actor.rollKingdomStat(kingdomStat, { actor: this.actor });
   }
 
-  async _onRollEventChance(event) {
+  static _rollEventChance(event, target) {
     event.preventDefault();
     this.actor.rollEvent({ actor: this.actor });
   }
 
-  async _onViceroyCreate(event) {
+  static _createViceroy(event, target) {
     event.preventDefault();
 
     const viceroys = foundry.utils.duplicate(this.actor.system.leadership.viceroys ?? []);
@@ -436,20 +486,20 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
       role: "viceroy",
     });
 
-    await this._onSubmit(event, {
+    this._onSubmit(event, {
       updateData: { "system.leadership.viceroys": viceroys },
     });
   }
 
-  async _onViceroyDelete(event) {
+  static _deleteViceroy(event, target) {
     event.preventDefault();
 
-    const viceroyId = event.currentTarget.closest(".item").dataset.itemId;
+    const viceroyId = target.closest(".item").dataset.itemId;
     const viceroys = foundry.utils.duplicate(this.actor.system.leadership.viceroys ?? []);
     viceroys.findSplice((viceroy) => viceroy.id === viceroyId);
 
-    await this._onDelete({
-      button: event.currentTarget,
+    this._onDelete({
+      button: target,
       title: game.i18n.localize("PF1KS.DeleteViceroy"),
       content: `<p>${game.i18n.localize("PF1KS.DeleteViceroyConfirmation")}</p>`,
       onDelete: () =>
@@ -459,7 +509,7 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
     });
   }
 
-  async _onSettlementCreate(event) {
+  static async _createSettlement(event, target) {
     event.preventDefault();
 
     const newSettlement = await Actor.create({
@@ -468,10 +518,101 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
       "prototypeToken.actorLink": true,
     });
 
-    return this._createSettlement(event, newSettlement._id);
+    return this._createSettlementProxy(event, newSettlement._id);
   }
 
-  async _createSettlement(event, actorId) {
+  static _editSettlement(event, target) {
+    event.preventDefault();
+    const settlementId = target.closest(".item").dataset.id;
+    const settlement = this.actor.system.settlementProxies.find((settlement) => settlement.id === settlementId);
+
+    settlement.actor.sheet.render(true, { focus: true });
+  }
+
+  static _deleteSettlement(event, target) {
+    event.preventDefault();
+
+    const settlementId = target.closest(".item").dataset.id;
+    const settlements = foundry.utils.duplicate(this.actor.system.settlementProxies ?? []);
+    const deletedSettlement = settlements.findSplice((settlement) => settlement.id === settlementId);
+    const deletedSettlementActor = this.actor.system.settlementProxies.find(
+      (settlement) => settlement.id === deletedSettlement.id
+    ).actor;
+
+    this._onDelete({
+      button: target,
+      title: game.i18n.format("PF1KS.DeleteSettlementTitle", { name: deletedSettlementActor?.name }),
+      content: `<p>${game.i18n.localize("PF1KS.DeleteSettlementConfirmation")}</p>`,
+      onDelete: async () => {
+        await this._onSubmit(event, {
+          updateData: { "system.settlementProxies": settlements },
+        });
+
+        await deletedSettlementActor.update({
+          "system.-=kingdom": null,
+        });
+      },
+    });
+  }
+
+  static async _createArmy(event, target) {
+    event.preventDefault();
+
+    const newArmy = await Actor.create({
+      name: game.i18n.localize("PF1KS.NewArmy"),
+      type: pf1ks.config.armyId,
+      "prototypeToken.actorLink": true,
+    });
+
+    return this._createArmyProxy(event, newArmy._id);
+  }
+
+  static _editArmy(event, target) {
+    event.preventDefault();
+    const armyId = target.closest(".item").dataset.id;
+    const army = this.actor.system.armies.find((army) => army.id === armyId);
+
+    army.actor.sheet.render(true, { focus: true });
+  }
+
+  static _deleteArmy(event, target) {
+    event.preventDefault();
+
+    const armyId = target.closest(".item").dataset.id;
+    const armies = foundry.utils.duplicate(this.actor.system.armies ?? []);
+    const deletedArmy = armies.findSplice((army) => army.id === armyId);
+    const deletedArmyActor = this.actor.system.armies.find((army) => army.id === deletedArmy.id).actor;
+
+    this._onDelete({
+      button: target,
+      title: game.i18n.format("PF1KS.DeleteArmyTitle", { name: deletedArmyActor?.name }),
+      content: `<p>${game.i18n.localize("PF1KS.DeleteArmyConfirmation")}</p>`,
+      onDelete: async () => {
+        await this._onSubmit(event, {
+          updateData: { "system.armies": armies },
+        });
+
+        await deletedArmyActor.update({
+          "system.-=kingdom": null,
+        });
+      },
+    });
+  }
+
+  static _onOpenSettings(event, target) {
+    const app =
+      Object.values(this.actor.apps).find((app) => app instanceof KingdomSettings) ??
+      new KingdomSettings({ document: this.actor });
+
+    app.render(true);
+  }
+
+  /**
+   * Create/delete helpers
+   */
+
+  // TODO this might need to be static?
+  async _createSettlementProxy(event, actorId) {
     const settlements = foundry.utils.duplicate(this.actor.system.settlementProxies ?? []);
     settlements.push({
       id: foundry.utils.randomID(),
@@ -492,53 +633,8 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
     });
   }
 
-  async _onSettlementEdit(event) {
-    event.preventDefault();
-    const settlementId = event.currentTarget.closest(".item").dataset.id;
-    const settlement = this.actor.system.settlementProxies.find((settlement) => settlement.id === settlementId);
-
-    settlement.actor.sheet.render(true, { focus: true });
-  }
-
-  async _onSettlementDelete(event) {
-    event.preventDefault();
-
-    const settlementId = event.currentTarget.closest(".item").dataset.id;
-    const settlements = foundry.utils.duplicate(this.actor.system.settlementProxies ?? []);
-    const deletedSettlement = settlements.findSplice((settlement) => settlement.id === settlementId);
-    const deletedSettlementActor = this.actor.system.settlementProxies.find(
-      (settlement) => settlement.id === deletedSettlement.id
-    ).actor;
-
-    await this._onDelete({
-      button: event.currentTarget,
-      title: game.i18n.format("PF1KS.DeleteSettlementTitle", { name: deletedSettlementActor?.name }),
-      content: `<p>${game.i18n.localize("PF1KS.DeleteSettlementConfirmation")}</p>`,
-      onDelete: async () => {
-        await this._onSubmit(event, {
-          updateData: { "system.settlementProxies": settlements },
-        });
-
-        await deletedSettlementActor.update({
-          "system.-=kingdom": null,
-        });
-      },
-    });
-  }
-
-  async _onArmyCreate(event) {
-    event.preventDefault();
-
-    const newArmy = await Actor.create({
-      name: game.i18n.localize("PF1KS.NewArmy"),
-      type: pf1ks.config.armyId,
-      "prototypeToken.actorLink": true,
-    });
-
-    return this._createArmy(event, newArmy._id);
-  }
-
-  async _createArmy(event, actorId) {
+  // TODO might need to be static?
+  async _createArmyProxy(event, actorId) {
     const armies = foundry.utils.duplicate(this.actor.system.armies ?? []);
     armies.push({
       id: foundry.utils.randomID(),
@@ -559,38 +655,7 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
     });
   }
 
-  async _onArmyEdit(event) {
-    event.preventDefault();
-    const armyId = event.currentTarget.closest(".item").dataset.id;
-    const army = this.actor.system.armies.find((army) => army.id === armyId);
-
-    army.actor.sheet.render(true, { focus: true });
-  }
-
-  async _onArmyDelete(event) {
-    event.preventDefault();
-
-    const armyId = event.currentTarget.closest(".item").dataset.id;
-    const armies = foundry.utils.duplicate(this.actor.system.armies ?? []);
-    const deletedArmy = armies.findSplice((army) => army.id === armyId);
-    const deletedArmyActor = this.actor.system.armies.find((army) => army.id === deletedArmy.id).actor;
-
-    await this._onDelete({
-      button: event.currentTarget,
-      title: game.i18n.format("PF1KS.DeleteArmyTitle", { name: deletedArmyActor?.name }),
-      content: `<p>${game.i18n.localize("PF1KS.DeleteArmyConfirmation")}</p>`,
-      onDelete: async () => {
-        await this._onSubmit(event, {
-          updateData: { "system.armies": armies },
-        });
-
-        await deletedArmyActor.update({
-          "system.-=kingdom": null,
-        });
-      },
-    });
-  }
-
+  // TODO might need to be static?
   async _onDelete({ button, title, content, onDelete }) {
     if (button.disabled) {
       return;
@@ -727,10 +792,10 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
 
     let created;
     if (actor.type === pf1ks.config.settlementId) {
-      created = await this._createSettlement(event, actor._id);
+      created = await this._createSettlementProxy(event, actor._id);
       this.activateTab("settlements", { group: "primary" });
     } else {
-      created = await this._createArmy(event, actor._id);
+      created = await this._createArmyProxy(event, actor._id);
       this.activateTab("armies", { group: "primary" });
     }
     return created;
@@ -749,7 +814,7 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
     }
   }
 
-  async _getTooltipContext(fullId, context) {
+  async _getTooltipContext(id, context) {
     const actor = this.actor;
     const actorData = actor.system;
 
@@ -769,9 +834,6 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
     const paths = [];
     const sources = [];
     let notes;
-
-    const re = /^(?<id>[\w-]+)(?:\.(?<detail>.*))?$/.exec(fullId);
-    const { id, detail } = re?.groups ?? {};
 
     switch (id) {
       case "controlDC":
@@ -921,7 +983,7 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
         break;
 
       default:
-        throw new Error(`Invalid extended tooltip identifier "${fullId}"`);
+        throw new Error(`Invalid extended tooltip identifier "${id}"`);
     }
 
     context.header = header;

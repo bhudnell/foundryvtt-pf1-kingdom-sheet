@@ -19,7 +19,6 @@ export const sheetSections = {
       },
       browse: { category: "tactics" },
       create: { type: tacticId },
-      browseLabel: "PF1KS.Browse.Tactics",
     },
     special: {
       label: `PF1.Subtypes.Item.${specialId}.Plural`,
@@ -27,7 +26,6 @@ export const sheetSections = {
       interface: {},
       browse: { category: "special" },
       create: { type: specialId },
-      browseLabel: "PF1KS.Browse.Special",
     },
   },
   armyCommander: {
@@ -37,7 +35,6 @@ export const sheetSections = {
       interface: {},
       browse: { category: "boons" },
       create: { type: boonId },
-      browseLabel: "PF1KS.Browse.Boons",
     },
   },
   kingdomEvent: {
@@ -47,7 +44,6 @@ export const sheetSections = {
       interface: {},
       browse: { category: "kingdomEvents", eventType: ["active"] },
       create: { type: kingdomEventId, system: { subType: "active" } },
-      browseLabel: "PF1KS.Browse.Events",
     },
     misc: {
       label: `PF1.Subtypes.Item.${kingdomEventId}.misc.Plural`,
@@ -55,7 +51,6 @@ export const sheetSections = {
       interface: {},
       browse: { category: "kingdomEvents", eventType: ["misc"] },
       create: { type: kingdomEventId, system: { subType: "misc" } },
-      browseLabel: "PF1KS.Browse.Events",
     },
     settlement: {
       label: `PF1KS.Event.SubTypes.Settlement`,
@@ -78,7 +73,6 @@ export const sheetSections = {
       interface: {},
       browse: { category: "buildings" },
       create: { type: buildingId },
-      browseLabel: "PF1KS.Browse.Buildings",
     },
   },
   settlementFeature: {
@@ -88,7 +82,6 @@ export const sheetSections = {
       interface: {},
       browse: { category: "features", featureType: ["quality"] },
       create: { type: featureId, system: { subType: "quality" } },
-      browseLabel: "PF1KS.Browse.Features",
     },
     disadvantage: {
       label: `PF1.Subtypes.Item.${featureId}.disadvantage.Plural`,
@@ -96,7 +89,6 @@ export const sheetSections = {
       interface: {},
       browse: { category: "features", featureType: ["disadvantage"] },
       create: { type: featureId, system: { subType: "disadvantage" } },
-      browseLabel: "PF1KS.Browse.Features",
     },
     misc: {
       label: `PF1.Subtypes.Item.${featureId}.misc.Plural`,
@@ -104,7 +96,6 @@ export const sheetSections = {
       interface: {},
       browse: { category: "features", featureType: ["misc"] },
       create: { type: featureId, system: { subType: "misc" } },
-      browseLabel: "PF1KS.Browse.Features",
     },
   },
   settlementEvent: {
@@ -114,7 +105,6 @@ export const sheetSections = {
       interface: {},
       browse: { category: "settlementEvents", eventType: ["active"] },
       create: { type: settlementEventId, system: { subType: "active" } },
-      browseLabel: "PF1KS.Browse.Events",
     },
     misc: {
       label: `PF1.Subtypes.Item.${settlementEventId}.misc.Plural`,
@@ -122,7 +112,6 @@ export const sheetSections = {
       interface: {},
       browse: { category: "settlementEvents", eventType: ["misc"] },
       create: { type: settlementEventId, system: { subType: "misc" } },
-      browseLabel: "PF1KS.Browse.Events",
     },
   },
 };

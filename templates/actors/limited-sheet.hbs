@@ -1,0 +1,15 @@
+<section class="limited">
+  <header class="sheet-header">
+    <img class="sheet-profile" src="{{ actor.img }}" />
+
+    <h1 class="char-name">{{ actor.name }}</h1>
+  </header>
+
+  <blockquote class="biography">
+    {{#if biographyHTML}}
+    {{{ biographyHTML }}}
+    {{else}}
+      <p class="placeholder">{{localize "PF1.NoDescription"}}</p>
+    {{/if}}
+  </blockquote>
+</section>

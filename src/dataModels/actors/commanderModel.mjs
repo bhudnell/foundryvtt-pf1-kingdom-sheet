@@ -25,16 +25,9 @@ export class CommanderModel extends foundry.abstract.DataModel {
       return 0;
     }
 
-    const { soldier, sol } = this.actor.itemTypes.skill.reduce((acc, skill) => {
-      const id = skill.system.identifier;
-      if (["soldier", "sol"].includes(id)) {
-        acc[id] = skill;
-      }
+    const { soldier, sol } = this.actor.system.skills?.profession.subSkills ?? {};
 
-      return acc;
-    }, {});
-
-    return soldier?.system.rank ?? sol?.system.rank ?? 0;
+    return soldier?.rank ?? sol?.rank ?? 0;
   }
 
   get hd() {

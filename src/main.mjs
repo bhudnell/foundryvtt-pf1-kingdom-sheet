@@ -205,6 +205,57 @@ Hooks.once("pf1.init", () => {
   CONFIG.Item.dataModels[PF1KS.specialId] = SpecialModel;
   CONFIG.Item.dataModels[PF1KS.tacticId] = TacticModel;
 
+  foundry.documents.collections.Actors.registerSheet(PF1KS.moduleId, KingdomSheet, {
+    label: game.i18n.localize("PF1KS.Sheet.Kingdom"),
+    types: [PF1KS.kingdomId],
+    makeDefault: true,
+  });
+  foundry.documents.collections.Actors.registerSheet(PF1KS.moduleId, SettlementSheet, {
+    label: game.i18n.localize("PF1KS.Sheet.Settlement"),
+    types: [PF1KS.settlementId],
+    makeDefault: true,
+  });
+  foundry.documents.collections.Actors.registerSheet(PF1KS.moduleId, SettlementLiteSheet, {
+    label: game.i18n.localize("PF1KS.Sheet.SettlementLite"),
+    types: [PF1KS.settlementLiteId],
+    makeDefault: true,
+  });
+  foundry.documents.collections.Actors.registerSheet(PF1KS.moduleId, ArmySheet, {
+    label: game.i18n.localize("PF1KS.Sheet.Army"),
+    types: [PF1KS.armyId],
+    makeDefault: true,
+  });
+  foundry.documents.collections.Items.registerSheet(PF1KS.moduleId, BuildingSheet, {
+    label: game.i18n.localize("PF1KS.Sheet.Building"),
+    types: [PF1KS.buildingId],
+    makeDefault: true,
+  });
+  foundry.documents.collections.Items.registerSheet(PF1KS.moduleId, EventSheet, {
+    label: game.i18n.localize("PF1KS.Sheet.Event"),
+    types: [PF1KS.kingdomEventId, PF1KS.settlementEventId],
+    makeDefault: true,
+  });
+  foundry.documents.collections.Items.registerSheet(PF1KS.moduleId, FeatureSheet, {
+    label: game.i18n.localize("PF1KS.Sheet.Feature"),
+    types: [PF1KS.featureId],
+    makeDefault: true,
+  });
+  foundry.documents.collections.Items.registerSheet(PF1KS.moduleId, BoonSheet, {
+    label: game.i18n.localize("PF1KS.Sheet.Boon"),
+    types: [PF1KS.boonId],
+    makeDefault: true,
+  });
+  foundry.documents.collections.Items.registerSheet(PF1KS.moduleId, SpecialSheet, {
+    label: game.i18n.localize("PF1KS.Sheet.Special"),
+    types: [PF1KS.specialId],
+    makeDefault: true,
+  });
+  foundry.documents.collections.Items.registerSheet(PF1KS.moduleId, TacticSheet, {
+    label: game.i18n.localize("PF1KS.Sheet.Tactic"),
+    types: [PF1KS.tacticId],
+    makeDefault: true,
+  });
+
   // remove module buff targets from non module items
   for (const prop of ["buffTargetCategories", "contextNoteCategories"]) {
     for (const categoryKey in pf1.config[prop]) {
@@ -237,43 +288,44 @@ Hooks.once("pf1.init", () => {
     }))
   );
 
-  foundry.applications.handlebars.loadTemplates({
-    "kingdom-sheet-armies": `modules/${PF1KS.moduleId}/templates/actors/kingdom/parts/armies.hbs`,
-    "kingdom-sheet-settings": `modules/${PF1KS.moduleId}/templates/actors/kingdom/parts/settings.hbs`,
-    "kingdom-sheet-events": `modules/${PF1KS.moduleId}/templates/actors/kingdom/parts/events.hbs`,
-    "kingdom-sheet-leadership": `modules/${PF1KS.moduleId}/templates/actors/kingdom/parts/leadership.hbs`,
-    "kingdom-sheet-settlements": `modules/${PF1KS.moduleId}/templates/actors/kingdom/parts/settlements.hbs`,
-    "kingdom-sheet-summary": `modules/${PF1KS.moduleId}/templates/actors/kingdom/parts/summary.hbs`,
-    "kingdom-sheet-terrain": `modules/${PF1KS.moduleId}/templates/actors/kingdom/parts/terrain.hbs`,
+  // TODO needed?
+  // foundry.applications.handlebars.loadTemplates({
+  //   "kingdom-sheet-armies": `modules/${PF1KS.moduleId}/templates/actors/kingdom/armies.hbs`,
+  //   "kingdom-sheet-settings": `modules/${PF1KS.moduleId}/templates/actors/kingdom/settings.hbs`,
+  //   "kingdom-sheet-events": `modules/${PF1KS.moduleId}/templates/actors/kingdom/events.hbs`,
+  //   "kingdom-sheet-leadership": `modules/${PF1KS.moduleId}/templates/actors/kingdom/leadership.hbs`,
+  //   "kingdom-sheet-settlements": `modules/${PF1KS.moduleId}/templates/actors/kingdom/settlements.hbs`,
+  //   "kingdom-sheet-summary": `modules/${PF1KS.moduleId}/templates/actors/kingdom/summary.hbs`,
+  //   "kingdom-sheet-terrain": `modules/${PF1KS.moduleId}/templates/actors/kingdom/terrain.hbs`,
 
-    "settlement-sheet-summary": `modules/${PF1KS.moduleId}/templates/actors/settlement/parts/summary.hbs`,
-    "settlement-sheet-districts": `modules/${PF1KS.moduleId}/templates/actors/settlement/parts/districts.hbs`,
-    "settlement-sheet-features": `modules/${PF1KS.moduleId}/templates/actors/settlement/parts/features.hbs`,
-    "settlement-sheet-magic-items": `modules/${PF1KS.moduleId}/templates/actors/settlement/parts/magic-items.hbs`,
-    "settlement-sheet-events": `modules/${PF1KS.moduleId}/templates/actors/settlement/parts/events.hbs`,
-    "settlement-sheet-unassigned-buildings": `modules/${PF1KS.moduleId}/templates/actors/settlement/parts/unassigned-buildings.hbs`,
-    "settlement-sheet-settings": `modules/${PF1KS.moduleId}/templates/actors/settlement/parts/settings.hbs`,
+  //   "settlement-sheet-summary": `modules/${PF1KS.moduleId}/templates/actors/settlement/summary.hbs`,
+  //   "settlement-sheet-districts": `modules/${PF1KS.moduleId}/templates/actors/settlement/districts.hbs`,
+  //   "settlement-sheet-features": `modules/${PF1KS.moduleId}/templates/actors/settlement/features.hbs`,
+  //   "settlement-sheet-magic-items": `modules/${PF1KS.moduleId}/templates/actors/settlement/magic-items.hbs`,
+  //   "settlement-sheet-events": `modules/${PF1KS.moduleId}/templates/actors/settlement/events.hbs`,
+  //   "settlement-sheet-unassigned-buildings": `modules/${PF1KS.moduleId}/templates/actors/settlement/unassigned-buildings.hbs`,
+  //   "settlement-sheet-settings": `modules/${PF1KS.moduleId}/templates/actors/settlement/settings.hbs`,
 
-    "settlement-lite-sheet-summary": `modules/${PF1KS.moduleId}/templates/actors/settlementLite/parts/summary.hbs`,
-    "settlement-lite-sheet-features": `modules/${PF1KS.moduleId}/templates/actors/settlementLite/parts/features.hbs`,
-    "settlement-lite-sheet-magic-items": `modules/${PF1KS.moduleId}/templates/actors/settlementLite/parts/magic-items.hbs`,
+  //   "settlement-lite-sheet-summary": `modules/${PF1KS.moduleId}/templates/actors/settlementLite/summary.hbs`,
+  //   "settlement-lite-sheet-features": `modules/${PF1KS.moduleId}/templates/actors/settlementLite/features.hbs`,
+  //   "settlement-lite-sheet-magic-items": `modules/${PF1KS.moduleId}/templates/actors/settlementLite/magic-items.hbs`,
 
-    "army-sheet-summary": `modules/${PF1KS.moduleId}/templates/actors/army/parts/summary.hbs`,
-    "army-sheet-features": `modules/${PF1KS.moduleId}/templates/actors/army/parts/features.hbs`,
-    "army-sheet-commander": `modules/${PF1KS.moduleId}/templates/actors/army/parts/commander.hbs`,
-    "army-sheet-conditions": `modules/${PF1KS.moduleId}/templates/actors/army/parts/conditions.hbs`,
+  //   "army-sheet-summary": `modules/${PF1KS.moduleId}/templates/actors/army/summary.hbs`,
+  //   "army-sheet-features": `modules/${PF1KS.moduleId}/templates/actors/army/features.hbs`,
+  //   "army-sheet-commander": `modules/${PF1KS.moduleId}/templates/actors/army/commander.hbs`,
+  //   "army-sheet-conditions": `modules/${PF1KS.moduleId}/templates/actors/army/conditions.hbs`,
 
-    "item-sheet-building": `modules/${PF1KS.moduleId}/templates/items/parts/building-details.hbs`,
-    "item-sheet-event": `modules/${PF1KS.moduleId}/templates/items/parts/event-details.hbs`,
-    "item-sheet-feature": `modules/${PF1KS.moduleId}/templates/items/parts/feature-details.hbs`,
-    "item-sheet-boon": `modules/${PF1KS.moduleId}/templates/items/parts/boon-details.hbs`,
-    "item-sheet-special": `modules/${PF1KS.moduleId}/templates/items/parts/special-details.hbs`,
-    "item-sheet-tactic": `modules/${PF1KS.moduleId}/templates/items/parts/tactic-details.hbs`,
+  //   "item-sheet-building": `modules/${PF1KS.moduleId}/templates/items/parts/building-details.hbs`,
+  //   "item-sheet-event": `modules/${PF1KS.moduleId}/templates/items/parts/event-details.hbs`,
+  //   "item-sheet-feature": `modules/${PF1KS.moduleId}/templates/items/parts/feature-details.hbs`,
+  //   "item-sheet-boon": `modules/${PF1KS.moduleId}/templates/items/parts/boon-details.hbs`,
+  //   "item-sheet-special": `modules/${PF1KS.moduleId}/templates/items/parts/special-details.hbs`,
+  //   "item-sheet-tactic": `modules/${PF1KS.moduleId}/templates/items/parts/tactic-details.hbs`,
 
-    "item-sheet-changes": `modules/${PF1KS.moduleId}/templates/items/parts/changes.hbs`,
+  //   "item-sheet-changes": `modules/${PF1KS.moduleId}/templates/items/parts/changes.hbs`,
 
-    "hex-tooltip": `modules/${pf1ks.config.moduleId}/templates/canvas/hex-tooltip.hbs`,
-  });
+  //   "hex-tooltip": `modules/${pf1ks.config.moduleId}/templates/canvas/hex-tooltip.hbs`,
+  // });
 
   CONFIG.Canvas.layers.kingdom = {
     layerClass: KingdomLayer,

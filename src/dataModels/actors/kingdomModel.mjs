@@ -16,7 +16,9 @@ export class KingdomModel extends pf1.models.actor.abstract.BaseActorModel {
     const fields = foundry.data.fields;
     return {
       government: new fields.StringField({ initial: "aut", choices: Object.keys(pf1ks.config.kingdomGovernments) }),
-      alignment: new fields.StringField({ initial: "tn", choices: Object.keys(pf1.config.alignments) }),
+      details: new fields.SchemaField({
+        alignment: new fields.StringField({ initial: "tn", choices: Object.keys(pf1.config.alignments) }),
+      }),
       turn: new fields.NumberField({ integer: true, min: 0, initial: 0, nullable: false }),
       treasury: new fields.NumberField({ integer: true, initial: 0, nullable: false }),
       bpStorage: new fields.SchemaField({
@@ -91,6 +93,14 @@ export class KingdomModel extends pf1.models.actor.abstract.BaseActorModel {
     };
   }
 
+  static migrateData(source, ...args) {
+    if (typeof source.alignment === "string") {
+      source.details = { alignment: source.alignment };
+    }
+
+    return super.migrateData(source, ...args);
+  }
+
   prepareBaseData() {
     for (const stat of [...Object.keys(pf1ks.config.kingdomStats), "consumption", "bonusBP", "fame", "infamy"]) {
       this[stat] ??= {};
@@ -155,5 +165,9 @@ export class KingdomModel extends pf1.models.actor.abstract.BaseActorModel {
 
   get skills() {
     return {};
+  }
+
+  get alignment() {
+    return this.details.alignment;
   }
 }
