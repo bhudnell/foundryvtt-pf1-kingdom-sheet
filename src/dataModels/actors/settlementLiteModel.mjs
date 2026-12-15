@@ -1,5 +1,5 @@
-import { ActorProxyModel } from "./actorProxyModel.mjs";
-import { DistrictModel } from "./districtModel.mjs";
+import { asSignedPercent } from "../../util/utils.mjs";
+
 import { MagicItemModel } from "./magicItemModel.mjs";
 
 export class SettlementLiteModel extends pf1.models.actor.abstract.BaseActorModel {
@@ -7,7 +7,6 @@ export class SettlementLiteModel extends pf1.models.actor.abstract.BaseActorMode
     const fields = foundry.data.fields;
 
     return {
-      districts: new fields.ArrayField(new fields.EmbeddedDataField(DistrictModel)),
       magicItems: new fields.SchemaField({
         minor: new fields.EmbeddedDataField(MagicItemModel),
         medium: new fields.EmbeddedDataField(MagicItemModel),
@@ -62,6 +61,34 @@ export class SettlementLiteModel extends pf1.models.actor.abstract.BaseActorMode
     }
   }
 
+  /**
+   * TODO do we need anything here? system does for items with resources, spells, classes, skills
+   *
+   * Prepare data dependent on items being ready.
+   *
+   * Called after embedded data is ready but before any other preparation is done to them.
+   *
+   * Called before {@link _prepareIntermediateData}
+   */
+  _prepareDependentData() {
+    super._prepareDependentData();
+  }
+
+  /**
+   * TODO do we need anything here? system does for carry weight
+   *
+   * Prepare data after item dependent data is prepared.
+   *
+   * This is before changes are applied and before prepareDerivedData()
+   */
+  _prepareIntermediateData() {
+    super._prepareIntermediateData();
+  }
+
+  _prepareChanges(changes) {
+    super._prepareChanges(changes);
+  }
+
   prepareDerivedData() {
     // magic items
     for (const mi of Object.keys(pf1ks.config.magicItemTypes)) {
@@ -102,5 +129,182 @@ export class SettlementLiteModel extends pf1.models.actor.abstract.BaseActorMode
         total,
       };
     }
+  }
+
+  _preparePostChanges() {
+    // magic items
+    for (const magicItem of Object.values(this.magicItems)) {
+      magicItem.max.total = Math.floor(magicItem.max.total * (1 + magicItem.max.increase / 100));
+
+      const missing = magicItem.max.total - magicItem.items.length;
+      if (missing > 0) {
+        magicItem.items.push(...Array(missing).fill(null));
+      }
+    }
+
+    // maxBaseValue and purchaseLimit total update based in increase
+    for (const attr of ["maxBaseValue", "purchaseLimit"]) {
+      const { total, increase } = this.attributes[attr];
+
+      this.attributes[attr].total = Math.floor(total * (1 + increase / 100));
+    }
+  }
+
+  _finalizeData() {
+    super._finalizeData();
+  }
+
+  /**
+   * TODO needed? seems like its for refreshing some data?
+   *
+   * Called just before the first change is applied, and after every change is applied.
+   * Sets additional variables (such as spell range)
+   */
+  _refreshDerivedData() {
+    super._refreshDerivedData();
+  }
+
+  getChangeTargets(fullTarget, type, value) {
+    const re = /^(?<prefix>[\w-]+)_(?<target>.+)$/.exec(fullTarget);
+    const { prefix, target } = re?.groups ?? {};
+
+    if (prefix !== pf1ks.config.changePrefix) {
+      return [];
+    }
+
+    const result = [];
+    switch (target) {
+      // settlement modifiers
+      case "corruption":
+      case "crime":
+      case "productivity":
+      case "law":
+      case "lore":
+      case "society":
+        result.push(`system.modifiers.${target}.total`);
+        break;
+
+      // settlement attributes
+      case "danger":
+      case "spellcasting":
+        result.push(`system.attributes.${target}.total`);
+        break;
+      case "maxBaseValue":
+      case "purchaseLimit":
+        result.push(`system.attributes.${target}.increase`);
+        break;
+
+      // magic items
+      case "magic_item_availability":
+        result.push(
+          "system.magicItems.minor.max.increase",
+          "system.magicItems.medium.max.increase",
+          "system.magicItems.major.max.increase"
+        );
+        break;
+    }
+
+    return result;
+  }
+
+  getSourceDetails(path, sources) {
+    super.getSourceDetails(path, sources);
+
+    // magic items
+    const miRE = /^system\.magicItems\.(?<mi>\w+)\.max\.total$/.exec(path);
+    if (miRE) {
+      const { mi } = miRE.groups;
+
+      if (this.magicItems[mi].max.increase) {
+        const changeGrp = this.sourceInfo[`system.magicItems.${mi}.max.increase`] ?? {};
+        sources.push(
+          ...Object.values(changeGrp)
+            .flat()
+            .filter((src) => src.operator !== "add" || src.value !== 0)
+            .map((src) => ({
+              name: this.constructor._getSourceLabel(src).replace(/[[\]]/g, ""),
+              value: asSignedPercent(src.value),
+            }))
+        );
+        sources.push({
+          name: game.i18n.localize(this.magicItems[mi].max.increase > 0 ? "PF1KS.Increase" : "PF1KS.Decrease"),
+          value: game.i18n.format("PF1KS.IncreaseTotal", {
+            increase: asSignedPercent(this.magicItems[mi].max.increase),
+            total: this.magicItems[mi].max.total,
+          }),
+        });
+      }
+    }
+
+    // attributes
+    const sAttrRE = /^system\.attributes\.(?<attr>\w+)\.total$/.exec(path);
+    if (sAttrRE) {
+      const { attr } = sAttrRE.groups;
+
+      if (this.attributes[attr].government) {
+        sources.unshift({
+          name: game.i18n.localize("PF1KS.GovernmentLabel"),
+          value: this.attributes[attr].government,
+        });
+      }
+      if (this.attributes[attr].size) {
+        sources.unshift({
+          name: game.i18n.localize("PF1.Size"),
+          value: this.attributes[attr].size,
+        });
+      }
+      if (this.attributes[attr].increase) {
+        const changeGrp = this.sourceInfo[`system.attributes.${attr}.increase`] ?? {};
+        sources.push(
+          ...Object.values(changeGrp)
+            .flat()
+            .filter((src) => src.operator !== "add" || src.value !== 0)
+            .map((src) => ({
+              name: this.constructor._getSourceLabel(src).replace(/[[\]]/g, ""),
+              value: asSignedPercent(src.value),
+            }))
+        );
+        sources.push({
+          name: game.i18n.localize(this.attributes[attr].increase > 0 ? "PF1KS.Increase" : "PF1KS.Decrease"),
+          value: game.i18n.format("PF1KS.IncreaseTotal", {
+            increase: asSignedPercent(this.attributes[attr].increase),
+            total: this.attributes[attr].total,
+          }),
+        });
+      }
+    }
+
+    // modifiers
+    const sModRE = /^system\.modifiers\.(?<mod>\w+)\.total$/.exec(path);
+    if (sModRE) {
+      const { mod } = sModRE.groups;
+
+      if (this.modifiers[mod].alignment) {
+        sources.unshift({
+          name: game.i18n.localize("PF1.Alignment"),
+          value: this.modifiers[mod].alignment,
+        });
+      }
+      if (this.modifiers[mod].government) {
+        sources.unshift({
+          name: game.i18n.localize("PF1KS.GovernmentLabel"),
+          value: this.modifiers[mod].government,
+        });
+      }
+      if (this.modifiers[mod].size) {
+        sources.unshift({
+          name: game.i18n.localize("PF1.Size"),
+          value: this.modifiers[mod].size,
+        });
+      }
+    }
+  }
+
+  /**
+   * Roll data
+   */
+  // TODO needed?
+  getRollData(options = {}) {
+    return super.getRollData(options);
   }
 }

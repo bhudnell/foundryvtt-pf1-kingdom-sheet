@@ -1,4 +1,4 @@
-import { armyId, changePrefix, settlementId, settlementLiteId } from "../config/config.mjs";
+import { armyId, changePrefix, settlementLiteId } from "../config/config.mjs";
 
 /**
  * Shared targets (army/kingdom/settlement as noted)
@@ -7,47 +7,6 @@ const SHARED = {
   // army
   [`${changePrefix}_consumption`]: {
     [armyId]: "system.consumption.total",
-  },
-
-  // settlementLite
-  [`${changePrefix}_corruption`]: {
-    [settlementLiteId]: "system.modifiers.corruption.total",
-  },
-  [`${changePrefix}_crime`]: {
-    [settlementLiteId]: "system.modifiers.crime.total",
-  },
-  [`${changePrefix}_productivity`]: {
-    [settlementLiteId]: "system.modifiers.productivity.total",
-  },
-  [`${changePrefix}_law`]: {
-    [settlementLiteId]: "system.modifiers.law.total",
-  },
-  [`${changePrefix}_lore`]: {
-    [settlementLiteId]: "system.modifiers.lore.total",
-  },
-  [`${changePrefix}_society`]: {
-    [settlementLiteId]: "system.modifiers.society.total",
-  },
-
-  // settlementLite
-  [`${changePrefix}_danger`]: {
-    [settlementLiteId]: "system.attributes.danger.total",
-  },
-  [`${changePrefix}_maxBaseValue`]: {
-    [settlementLiteId]: "system.attributes.maxBaseValue.increase",
-  },
-  [`${changePrefix}_purchaseLimit`]: {
-    [settlementLiteId]: "system.attributes.purchaseLimit.increase",
-  },
-  [`${changePrefix}_spellcasting`]: {
-    [settlementLiteId]: "system.attributes.spellcasting.total",
-  },
-  [`${changePrefix}_magic_item_availability`]: {
-    [settlementLiteId]: [
-      "system.magicItems.minor.max.increase",
-      "system.magicItems.medium.max.increase",
-      "system.magicItems.major.max.increase",
-    ],
   },
 };
 

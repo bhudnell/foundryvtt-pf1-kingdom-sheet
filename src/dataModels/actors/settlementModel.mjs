@@ -263,7 +263,7 @@ export class SettlementModel extends pf1.models.actor.abstract.BaseActorModel {
 
     // overlapping buildings check TODO should this go to another function?
     const updates = [];
-    const gridBuildings = this.itemTypes[pf1ks.config.buildingId].filter((b) => b.inGrid);
+    const gridBuildings = this.parent.itemTypes[pf1ks.config.buildingId].filter((b) => b.inGrid);
     for (const building of gridBuildings) {
       const districtBuildings = gridBuildings.filter(
         (db) => db.system.districtId === building.system.districtId && db.id !== building.id
@@ -289,7 +289,7 @@ export class SettlementModel extends pf1.models.actor.abstract.BaseActorModel {
         });
       }
     }
-    this.updateEmbeddedDocuments("Item", updates);
+    this.parent.updateEmbeddedDocuments("Item", updates);
   }
 
   _finalizeData() {
