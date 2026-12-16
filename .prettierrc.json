@@ -1,14 +1,5 @@
 {
   "trailingComma": "es5",
   "printWidth": 120,
-  "tabWidth": 2,
-  "plugins": ["@poliklot/prettier-plugin-handlebars"],
-  "overrides": [
-    {
-      "files": ["*.hbs"],
-      "options": {
-        "parser": "handlebars"
-      }
-    }
-  ]
+  "tabWidth": 2
 }
