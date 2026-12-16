@@ -39,7 +39,6 @@ import { EventItem } from "./documents/items/eventItem.mjs";
 import { FeatureItem } from "./documents/items/featureItem.mjs";
 import { SpecialItem } from "./documents/items/specialItem.mjs";
 import { TacticItem } from "./documents/items/tacticItem.mjs";
-import { getChangeFlat } from "./hooks/getChangeFlat.mjs";
 import { migrate as moduleDataMigration } from "./migrations/index.mjs";
 import { syncManager } from "./util/syncManager.mjs";
 import { moduleToObject } from "./util/utils.mjs";
@@ -167,9 +166,6 @@ Hooks.once("libWrapper.Ready", () => {
 
   libWrapper.ignore_conflicts(PF1KS.moduleId, "ckl-roll-bonuses", "pf1.components.ItemChange.prototype.applyChange");
 });
-
-// assign change targets to data paths to update
-Hooks.on("pf1.change.targets", getChangeFlat);
 
 // roll on the event table from chat card
 async function rollEventTable(event, message) {

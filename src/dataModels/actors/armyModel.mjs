@@ -1,3 +1,5 @@
+import { syncManager } from "../../util/syncManager.mjs";
+
 import { ActorProxyModel } from "./actorProxyModel.mjs";
 import { CommanderModel } from "./commanderModel.mjs";
 
@@ -43,6 +45,9 @@ export class ArmyModel extends pf1.models.actor.abstract.BaseActorModel {
     };
   }
 
+  /**
+   * Data prep flow stuff
+   */
   prepareBaseData() {
     this.speed.total = 0;
 
@@ -53,7 +58,7 @@ export class ArmyModel extends pf1.models.actor.abstract.BaseActorModel {
       };
     }
 
-    this.damageBonus = { total: 0 };
+    this.damage = { total: 0 };
 
     this.morale.commander = 0;
     this.morale.total = 0;
@@ -65,6 +70,153 @@ export class ArmyModel extends pf1.models.actor.abstract.BaseActorModel {
         total: 0,
       },
     };
+  }
+
+  /**
+   * TODO do we need anything here? system does for items with resources, spells, classes, skills
+   *
+   * Prepare data dependent on items being ready.
+   *
+   * Called after embedded data is ready but before any other preparation is done to them.
+   *
+   * Called before {@link _prepareIntermediateData}
+   */
+  _prepareDependentData() {
+    super._prepareDependentData();
+  }
+
+  /**
+   * TODO do we need anything here? system does for carry weight
+   *
+   * Prepare data after item dependent data is prepared.
+   *
+   * This is before changes are applied and before prepareDerivedData()
+   */
+  _prepareIntermediateData() {
+    super._prepareIntermediateData();
+  }
+
+  _prepareChanges(changes) {
+    // strategy
+    changes.push(
+      new pf1.models.components.MetaChange({
+        formula: (this.strategy - 2) * -2,
+        target: `${pf1ks.config.changePrefix}_dv`,
+        flavor: game.i18n.localize("PF1KS.Army.StrategyLabel"),
+      }),
+      new pf1.models.components.MetaChange({
+        formula: (this.strategy - 2) * 2,
+        target: `${pf1ks.config.changePrefix}_om`,
+        flavor: game.i18n.localize("PF1KS.Army.StrategyLabel"),
+      }),
+      new pf1.models.components.MetaChange({
+        formula: (this.strategy - 2) * 3,
+        target: `${pf1ks.config.changePrefix}_damage`,
+        flavor: game.i18n.localize("PF1KS.Army.StrategyLabel"),
+      })
+    );
+
+    // resources
+    const consumptionFactor = pf1ks.config.armyConsumptionScaling[this.size] ?? 1;
+    if (this.resources.impArmor) {
+      changes.push(
+        new pf1.models.components.MetaChange({
+          formula: 1,
+          target: `${pf1ks.config.changePrefix}_dv`,
+          flavor: game.i18n.localize("PF1KS.Army.Resources.ImpArmor"),
+        }),
+        new pf1.models.components.MetaChange({
+          formula: Math.max(Math.floor(consumptionFactor), 1),
+          target: `${pf1ks.config.changePrefix}_consumption`,
+          flavor: game.i18n.localize("PF1KS.Army.Resources.ImpArmor"),
+        })
+      );
+    }
+    if (this.resources.magArmor) {
+      changes.push(
+        new pf1.models.components.MetaChange({
+          formula: 2,
+          target: `${pf1ks.config.changePrefix}_dv`,
+          flavor: game.i18n.localize("PF1KS.Army.Resources.MagArmor"),
+        }),
+        new pf1.models.components.MetaChange({
+          formula: Math.max(Math.floor(2 * consumptionFactor), 1),
+          target: `${pf1ks.config.changePrefix}_consumption`,
+          flavor: game.i18n.localize("PF1KS.Army.Resources.MagArmor"),
+        })
+      );
+    }
+    if (this.resources.impWeapons) {
+      changes.push(
+        new pf1.models.components.MetaChange({
+          formula: 1,
+          target: `${pf1ks.config.changePrefix}_om`,
+          flavor: game.i18n.localize("PF1KS.Army.Resources.ImpWeapons"),
+        }),
+        new pf1.models.components.MetaChange({
+          formula: Math.max(Math.floor(consumptionFactor), 1),
+          target: `${pf1ks.config.changePrefix}_consumption`,
+          flavor: game.i18n.localize("PF1KS.Army.Resources.ImpWeapons"),
+        })
+      );
+    }
+    if (this.resources.magWeapons) {
+      changes.push(
+        new pf1.models.components.MetaChange({
+          formula: 2,
+          target: `${pf1ks.config.changePrefix}_om`,
+          flavor: game.i18n.localize("PF1KS.Army.Resources.MagWeapons"),
+        }),
+        new pf1.models.components.MetaChange({
+          formula: Math.max(Math.floor(2 * consumptionFactor), 1),
+          target: `${pf1ks.config.changePrefix}_consumption`,
+          flavor: game.i18n.localize("PF1KS.Army.Resources.MagWeapons"),
+        })
+      );
+    }
+    if (this.resources.mounts) {
+      changes.push(
+        new pf1.models.components.MetaChange({
+          formula: 2,
+          target: `${pf1ks.config.changePrefix}_dv`,
+          flavor: game.i18n.localize("PF1KS.Army.Resources.Mounts"),
+        }),
+        new pf1.models.components.MetaChange({
+          formula: 2,
+          target: `${pf1ks.config.changePrefix}_om`,
+          flavor: game.i18n.localize("PF1KS.Army.Resources.Mounts"),
+        }),
+        new pf1.models.components.MetaChange({
+          formula: Math.max(Math.floor(consumptionFactor), 1),
+          target: `${pf1ks.config.changePrefix}_consumption`,
+          flavor: game.i18n.localize("PF1KS.Army.Resources.Mounts"),
+        })
+      );
+    }
+    if (this.resources.ranged) {
+      changes.push(
+        new pf1.models.components.MetaChange({
+          formula: Math.max(Math.floor(consumptionFactor), 1),
+          target: `${pf1ks.config.changePrefix}_consumption`,
+          flavor: game.i18n.localize("PF1KS.Army.Resources.Ranged"),
+        })
+      );
+    }
+
+    if (this.resources.seCount) {
+      changes.push(
+        new pf1.models.components.MetaChange({
+          formula: 2,
+          target: `${pf1ks.config.changePrefix}_om`,
+          flavor: game.i18n.localize("PF1KS.Army.Resources.Siege"),
+        }),
+        new pf1.models.components.MetaChange({
+          formula: 3 * this.resources.seCount,
+          target: `${pf1ks.config.changePrefix}_consumption`,
+          flavor: game.i18n.localize("PF1KS.Army.Resources.Siege"),
+        })
+      );
+    }
   }
 
   prepareDerivedData() {
@@ -96,7 +248,226 @@ export class ArmyModel extends pf1.models.actor.abstract.BaseActorModel {
     }
   }
 
-  get skills() {
-    return {};
+  /**
+   * TODO needed? system uses it for preparing derived data that relies on changes being applied
+   *
+   * Prepare data post change application.
+   *
+   * This is called inside prepareDerivedData()
+   */
+  _preparePostChanges() {
+    super._preparePostChanges();
+  }
+
+  _finalizeData() {
+    if (!this.parent.isToken && !syncManager.active) {
+      syncManager.run(this, () => {
+        this._syncKingdom();
+      });
+    }
+  }
+
+  _syncKingdom() {
+    const kingdom = this.kingdom?.actor;
+    if (kingdom) {
+      syncManager.prepare(kingdom);
+    }
+  }
+
+  /**
+   * TODO needed? seems like its for refreshing some data?
+   *
+   * Called just before the first change is applied, and after every change is applied.
+   * Sets additional variables (such as spell range)
+   */
+  _refreshDerivedData() {}
+
+  /**
+   * Rolls
+   */
+  // TODO
+  async rollAttribute(attributeId, options = {}) {
+    const {
+      skipDialog = pf1.documents.settings.getSkipActionPrompt(),
+      staticRoll = null,
+      chatMessage = true,
+      compendium,
+      noSound = false,
+      dice = pf1.dice.D20RollPF.standardRoll,
+      subject,
+      bonus = "",
+      messageData = undefined,
+    } = options;
+
+    const check = this.system[attributeId];
+
+    const parts = [];
+    const props = [];
+
+    if (check.base) {
+      parts.push(`${check.base}[${game.i18n.localize("PF1.Base")}]`);
+    }
+    if (check.commander) {
+      parts.push(`${check.commander}[${game.i18n.localize("PF1KS.Army.Commander")}]`);
+    }
+
+    const changes = pf1.documents.actor.changes.getHighestChanges(
+      this.changes.filter(
+        (c) => c.operator !== "set" && c.target === `${pf1ks.config.changePrefix}_${attributeId}` && c.value
+      ),
+      { ignoreTarget: true }
+    );
+
+    for (const c of changes) {
+      parts.push(`${c.value}[${c.flavor}]`);
+    }
+
+    // add damange bonus to OM roll
+    let damage, damageTooltip;
+    if (attributeId === "om") {
+      const tooltipParts = [];
+      const damageChanges = pf1.documents.actor.changes.getHighestChanges(
+        this.changes.filter(
+          (c) => c.operator !== "set" && c.target === `${pf1ks.config.changePrefix}_damage` && c.value
+        ),
+        { ignoreTarget: true }
+      );
+      for (const c of damageChanges) {
+        tooltipParts.push({
+          flavor: c.flavor,
+          total: c.value.signedString(),
+        });
+      }
+
+      damageTooltip = await renderTemplate("systems/pf1/templates/dice/tooltip.hbs", { parts: tooltipParts });
+      damage = this.system.damage;
+    }
+
+    // Add context notes
+    const rollData = options.rollData || this.getRollData();
+
+    const notes = await this.getContextNotesParsed(`${pf1ks.config.changePrefix}_${attributeId}`, { rollData });
+    if (attributeId === "om") {
+      notes.push(...(await this.getContextNotesParsed(`${pf1ks.config.changePrefix}_damage`, { rollData })));
+    }
+    if (notes.length > 0) {
+      props.push({ header: game.i18n.localize("PF1.Notes"), value: notes });
+    }
+
+    const label = pf1ks.config.armyAttributes[attributeId];
+    const actor = options.actor ?? this;
+    const token = options.token ?? this.token;
+
+    let rollMode = options.rollMode;
+
+    const formula = [dice, ...parts].join("+");
+    const flavor = game.i18n.format("PF1KS.Army.AttributeRoll", { check: label });
+    const speaker = ChatMessage.getSpeaker({ actor, token, alias: token?.name });
+
+    const roll = new pf1.dice.D20RollPF(formula, rollData, { flavor, staticRoll, bonus }, { speaker });
+    if (!skipDialog) {
+      const title = speaker?.alias ? `${speaker.alias}: ${flavor}` : flavor;
+      const dialogResult = await roll.promptDialog({ title, rollMode, subject, speaker });
+      if (dialogResult === null) {
+        return;
+      }
+
+      // Move roll mode selection from roll data
+      rollMode = roll.options.rollMode;
+      delete roll.options.rollMode;
+    }
+
+    const chatTemplate = `modules/${pf1ks.config.moduleId}/templates/chat/army-attribute-roll.hbs`;
+    const chatTemplateData = { properties: props, damage, damageTooltip };
+
+    const mData = foundry.utils.mergeObject(
+      {
+        type: "check",
+        style: CONST.CHAT_MESSAGE_STYLES.OTHER,
+        rolls: [roll],
+      },
+      messageData
+    );
+
+    return roll.toMessage(
+      { ...mData, speaker },
+      { create: chatMessage, noSound, chatTemplate, chatTemplateData, compendium, subject, rollMode }
+    );
+  }
+
+  /**
+   * Change stuff
+   */
+  getChangeTargets(fullTarget, type, value) {
+    const re = /^(?<prefix>[\w-]+)_(?<target>.+)$/.exec(fullTarget);
+    const { prefix, target } = re?.groups ?? {};
+
+    if (prefix !== pf1ks.config.changePrefix) {
+      return [];
+    }
+
+    const result = [];
+    switch (target) {
+      case "consumption":
+        result.push("system.consumption.total");
+        break;
+
+      case "bonus_tactic":
+        result.push("system.tactics.max.total");
+        break;
+
+      case "speed":
+      case "dv":
+      case "om":
+      case "damage":
+      case "morale":
+        result.push(`system.${target}.total`);
+        break;
+    }
+
+    return result;
+  }
+
+  getSourceDetails(path, sources) {
+    super.getSourceDetails(path, sources);
+
+    const attrRE = /^system\.(?<attr>\w+)\.total$/.exec(path);
+    if (attrRE) {
+      const { attr } = attrRE.groups;
+
+      if (["dv", "om", "consumption", "morale"].includes(attr)) {
+        sources.push({
+          name: pf1.config.bonusTypes.base,
+          value: this[attr].base,
+        });
+      }
+      if (attr === "morale") {
+        sources.push({
+          name: game.i18n.localize("PF1KS.Army.Commander"),
+          value: this.morale.commander,
+        });
+      }
+      if (attr === "speed") {
+        sources.push({
+          name: pf1.config.bonusTypes.base,
+          value: game.i18n.format("PF1.SetTo", { value: this.speed.base }),
+        });
+      }
+    }
+
+    if (path === "system.tactics.max.total") {
+      sources.push({
+        name: pf1.config.bonusTypes.base,
+        value: this.tactics.max.base,
+      });
+    }
+  }
+
+  /**
+   * Roll data
+   */
+  // TODO needed?
+  getRollData(options = {}) {
+    return super.getRollData(options);
   }
 }
