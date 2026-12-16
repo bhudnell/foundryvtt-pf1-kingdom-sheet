@@ -115,7 +115,6 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
   }
 
   async _prepareContext(options) {
-    console.error(KingdomSheet.DEFAULT_OPTIONS);
     const actor = this.actor;
     const system = actor.system;
 

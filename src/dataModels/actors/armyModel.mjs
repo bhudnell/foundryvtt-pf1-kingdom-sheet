@@ -436,30 +436,38 @@ export class ArmyModel extends pf1.models.actor.abstract.BaseActorModel {
       const { attr } = attrRE.groups;
 
       if (["dv", "om", "consumption", "morale"].includes(attr)) {
-        sources.push({
-          name: pf1.config.bonusTypes.base,
-          value: this[attr].base,
-        });
+        sources.push(
+          new pf1.components.SourceInfo(this[attr].base, undefined, {
+            name: pf1.config.bonusTypes.base,
+            builtIn: true,
+          })
+        );
       }
       if (attr === "morale") {
-        sources.push({
-          name: game.i18n.localize("PF1KS.Army.Commander"),
-          value: this.morale.commander,
-        });
+        sources.push(
+          new pf1.components.SourceInfo(this.morale.commander, undefined, {
+            name: game.i18n.localize("PF1KS.Army.Commander"),
+            builtIn: true,
+          })
+        );
       }
       if (attr === "speed") {
-        sources.push({
-          name: pf1.config.bonusTypes.base,
-          value: game.i18n.format("PF1.SetTo", { value: this.speed.base }),
-        });
+        sources.push(
+          new pf1.components.SourceInfo(this.speed.base, undefined, {
+            name: pf1.config.bonusTypes.base,
+            builtIn: true,
+          })
+        );
       }
     }
 
     if (path === "system.tactics.max.total") {
-      sources.push({
-        name: pf1.config.bonusTypes.base,
-        value: this.tactics.max.base,
-      });
+      sources.push(
+        new pf1.components.SourceInfo(this.tactics.max.base, undefined, {
+          name: pf1.config.bonusTypes.base,
+          builtIn: true,
+        })
+      );
     }
   }
 

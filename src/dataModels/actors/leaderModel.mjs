@@ -87,7 +87,7 @@ export function defineLeader(role, bonusType, skillBonusType) {
     }
 
     get skillBonus() {
-      if (!this.actor) {
+      if (!this.actor || !this.actor.system.skills) {
         return 0;
       }
 

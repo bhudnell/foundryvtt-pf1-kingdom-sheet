@@ -286,7 +286,7 @@ export class KingdomModel extends pf1.models.actor.abstract.BaseActorModel {
         }),
       })
     );
-    const hasCathedral = this.itemTypes[pf1ks.config.buildingId].some((building) => building.type === "cathedral");
+    const hasCathedral = this.itemTypes?.[pf1ks.config.buildingId].some((building) => building.type === "cathedral");
     const promotionConsumption = pf1ks.config.edictEffects.promotion[this.edicts.promotion]?.consumption ?? 0;
     changes.push(
       new pf1.models.components.MetaChange({
@@ -297,7 +297,7 @@ export class KingdomModel extends pf1.models.actor.abstract.BaseActorModel {
         }),
       })
     );
-    const hasWaterfront = this.itemTypes[pf1ks.config.buildingId].some((building) => building.type === "waterfront");
+    const hasWaterfront = this.itemTypes?.[pf1ks.config.buildingId].some((building) => building.type === "waterfront");
     const taxationLoyalty = pf1ks.config.edictEffects.taxation[this.edicts.taxation]?.loyalty ?? 0;
     changes.push(
       new pf1.models.components.MetaChange({
@@ -542,9 +542,7 @@ export class KingdomModel extends pf1.models.actor.abstract.BaseActorModel {
    * Called just before the first change is applied, and after every change is applied.
    * Sets additional variables (such as spell range)
    */
-  _refreshDerivedData() {
-    super._refreshDerivedData();
-  }
+  _refreshDerivedData() {}
 
   /**
    * Rolls
@@ -693,32 +691,23 @@ export class KingdomModel extends pf1.models.actor.abstract.BaseActorModel {
     // control DC
     if (path === "system.controlDC") {
       sources.push(
-        {
-          name: pf1.config.bonusTypes.base,
-          value: game.i18n.format("PF1.SetTo", { value: 20 }),
-        },
-        {
-          name: game.i18n.localize("PF1.Size"),
-          value: this.size,
-        },
-        {
+        new pf1.components.SourceInfo(20, undefined, { name: pf1.config.bonusTypes.base, builtIn: true }),
+        new pf1.components.SourceInfo(this.size, undefined, { name: game.i18n.localize("PF1.Size"), builtIn: true }),
+        new pf1.components.SourceInfo(this.totalDistricts, undefined, {
           name: game.i18n.localize("PF1KS.Districts"),
-          value: this.totalDistricts,
-        }
+          builtIn: true,
+        })
       );
     }
 
     // consumption
     if (path === "system.consumption.total") {
       sources.push(
-        {
-          name: game.i18n.localize("PF1.Size"),
-          value: this.size,
-        },
-        {
+        new pf1.components.SourceInfo(this.size, undefined, { name: game.i18n.localize("PF1.Size"), builtIn: true }),
+        new pf1.components.SourceInfo(this.totalDistricts, undefined, {
           name: game.i18n.localize("PF1KS.Districts"),
-          value: this.totalDistricts,
-        }
+          builtIn: true,
+        })
       );
     }
 
@@ -728,10 +717,9 @@ export class KingdomModel extends pf1.models.actor.abstract.BaseActorModel {
       const { key } = fameInfamyRE.groups;
 
       if (this[key].base) {
-        sources.push({
-          name: pf1.config.bonusTypes.base,
-          value: this[key].base,
-        });
+        sources.push(
+          new pf1.components.SourceInfo(this[key].base, undefined, { name: pf1.config.bonusTypes.base, builtIn: true })
+        );
       }
     }
   }

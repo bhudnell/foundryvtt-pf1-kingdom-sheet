@@ -28,6 +28,9 @@ export class SettlementLiteModel extends pf1.models.actor.abstract.BaseActorMode
     };
   }
 
+  /**
+   * Data prep flow stuff
+   */
   prepareBaseData() {
     for (const mi of Object.keys(pf1ks.config.magicItemTypes)) {
       this.magicItems[mi].max.increase = 0;
@@ -160,10 +163,11 @@ export class SettlementLiteModel extends pf1.models.actor.abstract.BaseActorMode
    * Called just before the first change is applied, and after every change is applied.
    * Sets additional variables (such as spell range)
    */
-  _refreshDerivedData() {
-    super._refreshDerivedData();
-  }
+  _refreshDerivedData() {}
 
+  /**
+   * Change stuff
+   */
   getChangeTargets(fullTarget, type, value) {
     const re = /^(?<prefix>[\w-]+)_(?<target>.+)$/.exec(fullTarget);
     const { prefix, target } = re?.groups ?? {};
@@ -221,18 +225,27 @@ export class SettlementLiteModel extends pf1.models.actor.abstract.BaseActorMode
           ...Object.values(changeGrp)
             .flat()
             .filter((src) => src.operator !== "add" || src.value !== 0)
-            .map((src) => ({
-              name: this.constructor._getSourceLabel(src).replace(/[[\]]/g, ""),
-              value: asSignedPercent(src.value),
-            }))
+            .map(
+              (src) =>
+                new pf1.components.SourceInfo(asSignedPercent(src.value), undefined, {
+                  name: this.constructor._getSourceLabel(src).replace(/[[\]]/g, ""),
+                  builtIn: true,
+                })
+            )
         );
-        sources.push({
-          name: game.i18n.localize(this.magicItems[mi].max.increase > 0 ? "PF1KS.Increase" : "PF1KS.Decrease"),
-          value: game.i18n.format("PF1KS.IncreaseTotal", {
-            increase: asSignedPercent(this.magicItems[mi].max.increase),
-            total: this.magicItems[mi].max.total,
-          }),
-        });
+        sources.push(
+          new pf1.components.SourceInfo(
+            game.i18n.format("PF1KS.IncreaseTotal", {
+              increase: asSignedPercent(this.magicItems[mi].max.increase),
+              total: this.magicItems[mi].max.total,
+            }),
+            undefined,
+            {
+              name: game.i18n.localize(this.magicItems[mi].max.increase > 0 ? "PF1KS.Increase" : "PF1KS.Decrease"),
+              builtIn: true,
+            }
+          )
+        );
       }
     }
 
@@ -242,16 +255,20 @@ export class SettlementLiteModel extends pf1.models.actor.abstract.BaseActorMode
       const { attr } = sAttrRE.groups;
 
       if (this.attributes[attr].government) {
-        sources.unshift({
-          name: game.i18n.localize("PF1KS.GovernmentLabel"),
-          value: this.attributes[attr].government,
-        });
+        sources.unshift(
+          new pf1.components.SourceInfo(this.attributes[attr].government, undefined, {
+            name: game.i18n.localize("PF1KS.GovernmentLabel"),
+            builtIn: true,
+          })
+        );
       }
       if (this.attributes[attr].size) {
-        sources.unshift({
-          name: game.i18n.localize("PF1.Size"),
-          value: this.attributes[attr].size,
-        });
+        sources.unshift(
+          new pf1.components.SourceInfo(this.attributes[attr].size, undefined, {
+            name: game.i18n.localize("PF1.Size"),
+            builtIn: true,
+          })
+        );
       }
       if (this.attributes[attr].increase) {
         const changeGrp = this.sourceInfo[`system.attributes.${attr}.increase`] ?? {};
@@ -259,18 +276,27 @@ export class SettlementLiteModel extends pf1.models.actor.abstract.BaseActorMode
           ...Object.values(changeGrp)
             .flat()
             .filter((src) => src.operator !== "add" || src.value !== 0)
-            .map((src) => ({
-              name: this.constructor._getSourceLabel(src).replace(/[[\]]/g, ""),
-              value: asSignedPercent(src.value),
-            }))
+            .map(
+              (src) =>
+                new pf1.components.SourceInfo(asSignedPercent(src.value), undefined, {
+                  name: this.constructor._getSourceLabel(src).replace(/[[\]]/g, ""),
+                  builtIn: true,
+                })
+            )
         );
-        sources.push({
-          name: game.i18n.localize(this.attributes[attr].increase > 0 ? "PF1KS.Increase" : "PF1KS.Decrease"),
-          value: game.i18n.format("PF1KS.IncreaseTotal", {
-            increase: asSignedPercent(this.attributes[attr].increase),
-            total: this.attributes[attr].total,
-          }),
-        });
+        sources.push(
+          new pf1.components.SourceInfo(
+            game.i18n.format("PF1KS.IncreaseTotal", {
+              increase: asSignedPercent(this.attributes[attr].increase),
+              total: this.attributes[attr].total,
+            }),
+            undefined,
+            {
+              name: game.i18n.localize(this.attributes[attr].increase > 0 ? "PF1KS.Increase" : "PF1KS.Decrease"),
+              builtIn: true,
+            }
+          )
+        );
       }
     }
 
@@ -280,22 +306,28 @@ export class SettlementLiteModel extends pf1.models.actor.abstract.BaseActorMode
       const { mod } = sModRE.groups;
 
       if (this.modifiers[mod].alignment) {
-        sources.unshift({
-          name: game.i18n.localize("PF1.Alignment"),
-          value: this.modifiers[mod].alignment,
-        });
+        sources.unshift(
+          new pf1.components.SourceInfo(this.modifiers[mod].alignment, undefined, {
+            name: game.i18n.localize("PF1.Alignment"),
+            builtIn: true,
+          })
+        );
       }
       if (this.modifiers[mod].government) {
-        sources.unshift({
-          name: game.i18n.localize("PF1KS.GovernmentLabel"),
-          value: this.modifiers[mod].government,
-        });
+        sources.unshift(
+          new pf1.components.SourceInfo(this.modifiers[mod].government, undefined, {
+            name: game.i18n.localize("PF1KS.GovernmentLabel"),
+            builtIn: true,
+          })
+        );
       }
       if (this.modifiers[mod].size) {
-        sources.unshift({
-          name: game.i18n.localize("PF1.Size"),
-          value: this.modifiers[mod].size,
-        });
+        sources.unshift(
+          new pf1.components.SourceInfo(this.modifiers[mod].size, undefined, {
+            name: game.i18n.localize("PF1.Size"),
+            builtIn: true,
+          })
+        );
       }
     }
   }
