@@ -285,7 +285,7 @@ export class ArmyModel extends pf1.models.actor.abstract.BaseActorModel {
   /**
    * Rolls
    */
-  // TODO
+  // TODO modernify
   async rollAttribute(attributeId, options = {}) {
     const {
       skipDialog = pf1.documents.settings.getSkipActionPrompt(),

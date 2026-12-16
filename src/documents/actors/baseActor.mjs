@@ -189,7 +189,7 @@ export class BaseActor extends pf1.documents.ActorPF {
       toCreate = [];
 
     for (const [conditionId, value] of Object.entries(conditions)) {
-      const currentCondition = pf1ks.config.armyConditions[conditionId];
+      const currentCondition = pf1.registry.conditions.get(conditionId);
       if (currentCondition === undefined) {
         console.error("Unrecognized condition:", conditionId);
         delete conditions[conditionId];
@@ -266,21 +266,14 @@ export class BaseActor extends pf1.documents.ActorPF {
 
     // add condition notes
     for (const [con, v] of Object.entries(this.system.conditions)) {
-      if (!v) {
-        continue;
-      }
-      const condition = pf1ks.config.armyConditions[con];
-      if (!condition) {
-        continue;
-      }
+      const condition = pf1.registry.conditions.get(con);
 
-      const mechanic = condition.mechanics;
-      if (!mechanic) {
+      if (!v || !condition || !condition.mechanics.contextNotes) {
         continue;
       }
 
       const conditionNotes = [];
-      for (const note of mechanic.contextNotes ?? []) {
+      for (const note of condition.mechanic.contextNotes ?? []) {
         conditionNotes.push(new pf1.models.components.ContextNote(note, { parent: this }));
       }
       allNotes.push({ notes: conditionNotes, item: null });

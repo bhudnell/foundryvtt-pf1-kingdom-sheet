@@ -97,33 +97,6 @@ Hooks.on("preCreateItem", (item, data, context, user) => {
 Hooks.once("libWrapper.Ready", () => {
   console.log(`${PF1KS.moduleId} | Registering LibWrapper Hooks`);
 
-  // changes token HUD conditions for module actors
-  libWrapper.register(
-    PF1KS.moduleId,
-    "foundry.applications.hud.TokenHUD.prototype._getStatusEffectChoices",
-    function (wrapper) {
-      const army = {};
-      const core = {};
-
-      Object.entries(wrapper()).forEach(([key, value]) => {
-        if (value.id.startsWith(PF1KS.changePrefix)) {
-          army[key] = value;
-        } else {
-          core[key] = value;
-        }
-      });
-
-      if ([PF1KS.kingdomId, PF1KS.settlementId, PF1KS.settlementLiteId].includes(this.object.actor.type)) {
-        return {};
-      }
-      if (this.object.actor.type === PF1KS.armyId) {
-        return army;
-      }
-      return core;
-    },
-    libWrapper.MIXED
-  );
-
   // adds subtypes for event and feature item creation
   libWrapper.register(
     PF1KS.moduleId,
@@ -270,19 +243,6 @@ Hooks.once("pf1.init", () => {
   }
 
   foundry.utils.mergeObject(pf1.config, Object.assign({}, Config));
-  CONFIG.statusEffects.push(
-    ...Object.values(PF1KS.armyConditions).map((c) => ({
-      id: c.id,
-      name: c.name,
-      icon: c.texture,
-      get label() {
-        return this.name;
-      },
-      set label(name) {
-        this.name = name;
-      },
-    }))
-  );
 
   // TODO needed?
   // foundry.applications.handlebars.loadTemplates({
@@ -396,6 +356,17 @@ Hooks.once("pf1.init", () => {
   }
 
   CONFIG.queries[`${PF1KS.moduleId}.updateHex`] = handleUpdateHex;
+});
+
+Hooks.on("pf1.register.Conditions", (registry) => {
+  for (const entry of registry) {
+    for (const type of PF1KS.moduleActorTypes) {
+      entry.hud.exclude.add(type);
+    }
+  }
+  for (const { id, ...condition } of Object.values(PF1KS.armyConditions)) {
+    registry.register(PF1KS.moduleId, id, condition);
+  }
 });
 
 // add module settings to scene config UI

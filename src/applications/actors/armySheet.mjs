@@ -69,13 +69,16 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
     data.actorId = actorData.commander.actor?.id;
 
     // conditions
-    data.conditions = Object.values(pf1ks.config.armyConditions).map((cond) => ({
-      id: cond.id,
-      img: cond.texture,
-      active: actorData.conditions[cond.id] ?? false,
-      label: cond.name,
-      compendium: cond.journal,
-    }));
+    data.conditions = pf1.registry.conditions
+      .values()
+      .filter((c) => c.id.startsWith(pf1ks.config.changePrefix))
+      .map((cond) => ({
+        id: cond.id,
+        img: cond.texture,
+        active: actorData.conditions[cond.id] ?? false,
+        label: cond.name,
+        compendium: cond.journal,
+      }));
 
     return data;
   }
@@ -430,13 +433,13 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
           );
         }
         break;
-      case "damageBonus":
+      case "damage":
         paths.push({
-          path: "@damageBonus.total",
-          value: actorData.damageBonus.total,
+          path: "@damage.total",
+          value: actorData.damage.total,
         });
         sources.push({
-          sources: actor.getSourceDetails("system.damageBonus.total"),
+          sources: actor.getSourceDetails("system.damage.total"),
           untyped: true,
         });
         notes = await getNotes(`${pf1ks.config.changePrefix}_damage`);

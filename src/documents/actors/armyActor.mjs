@@ -4,23 +4,13 @@ export class ArmyActor extends BaseActor {
   // TODO conditions
   _prepareConditionChanges(changes) {
     for (const [con, v] of Object.entries(this.system.conditions)) {
-      if (!v) {
-        continue;
-      }
-      const condition = pf1ks.config.armyConditions[con];
-      if (!condition) {
+      const condition = pf1.registry.conditions.get(con);
+      if (!v || !condition || !condition.mechanics.changes) {
         continue;
       }
 
-      const mechanic = condition.mechanics;
-      if (!mechanic) {
-        continue;
-      }
-
-      for (const change of mechanic.changes ?? []) {
-        const changeData = { ...change, flavor: condition.name };
-        const changeObj = new pf1.models.components.Change(changeData);
-        changes.push(changeObj);
+      for (const change of condition.mechanic.changes) {
+        changes.push(new pf1.models.components.Change({ ...change, flavor: condition.name }));
       }
     }
   }
@@ -29,7 +19,7 @@ export class ArmyActor extends BaseActor {
     this.system.conditions = {};
     const conditions = this.system.conditions;
 
-    for (const condition of Object.keys(pf1ks.config.armyConditions)) {
+    for (const condition of pf1.registry.conditions.keys().filter((c) => c.startsWith(pf1ks.config.changePrefix))) {
       conditions[condition] = this.statuses.has(condition);
     }
   }

@@ -6,6 +6,8 @@ export const settlementId = `${moduleId}.settlement`;
 export const settlementLiteId = `${moduleId}.settlementLite`;
 export const armyId = `${moduleId}.army`;
 
+export const moduleActorTypes = [kingdomId, settlementId, settlementLiteId, armyId];
+
 export const buildingId = `${moduleId}.building`;
 export const kingdomEventId = `${moduleId}.event`;
 export const settlementEventId = `${moduleId}.settlementEvent`;
@@ -914,12 +916,18 @@ export const armyConditions = {
       ],
     },
     journal: "Compendium.pf1-kingdom-sheet.rules.JournalEntry.Nl50WVhCMuqqY3Ud.JournalEntryPage.QlOueCvJDAky3jEM",
+    hud: {
+      include: [armyId],
+    },
   },
   [`${changePrefix}-ambush`]: {
     id: `${changePrefix}-ambush`,
     name: "PF1KS.Condition.Ambush",
     texture: `modules/${moduleId}/assets/army_conditions/ambush.svg`,
     journal: "Compendium.pf1-kingdom-sheet.rules.JournalEntry.Nl50WVhCMuqqY3Ud.JournalEntryPage.1L3BEwjri4p8YYlu",
+    hud: {
+      include: [armyId],
+    },
   },
   [`${changePrefix}-battlefield-advantage`]: {
     id: `${changePrefix}-battlefield-advantage`,
@@ -940,6 +948,9 @@ export const armyConditions = {
       ],
     },
     journal: "Compendium.pf1-kingdom-sheet.rules.JournalEntry.Nl50WVhCMuqqY3Ud.JournalEntryPage.gH8jLvKjrm9ZTD4v",
+    hud: {
+      include: [armyId],
+    },
   },
   [`${changePrefix}-darkness`]: {
     id: `${changePrefix}-darkness`,
@@ -960,6 +971,9 @@ export const armyConditions = {
       ],
     },
     journal: "Compendium.pf1-kingdom-sheet.rules.JournalEntry.Nl50WVhCMuqqY3Ud.JournalEntryPage.8asxsFmrYySzf6E6",
+    hud: {
+      include: [armyId],
+    },
   },
   [`${changePrefix}-dim-light`]: {
     id: `${changePrefix}-dim-light`,
@@ -975,6 +989,9 @@ export const armyConditions = {
       ],
     },
     journal: "Compendium.pf1-kingdom-sheet.rules.JournalEntry.Nl50WVhCMuqqY3Ud.JournalEntryPage.cCDikJWec80mnG6n",
+    hud: {
+      include: [armyId],
+    },
   },
   [`${changePrefix}-fog`]: {
     id: `${changePrefix}-fog`,
@@ -993,6 +1010,9 @@ export const armyConditions = {
       ],
     },
     journal: "Compendium.pf1-kingdom-sheet.rules.JournalEntry.Nl50WVhCMuqqY3Ud.JournalEntryPage.c0jSYSCCExA9az4e",
+    hud: {
+      include: [armyId],
+    },
   },
   [`${changePrefix}-fortifications`]: {
     id: `${changePrefix}-fortifications`,
@@ -1007,6 +1027,9 @@ export const armyConditions = {
       ],
     },
     journal: "Compendium.pf1-kingdom-sheet.rules.JournalEntry.Nl50WVhCMuqqY3Ud.JournalEntryPage.XzyCEUqKwco2nQsr",
+    hud: {
+      include: [armyId],
+    },
   },
   [`${changePrefix}-rain`]: {
     id: `${changePrefix}-rain`,
@@ -1021,6 +1044,9 @@ export const armyConditions = {
       ],
     },
     journal: "Compendium.pf1-kingdom-sheet.rules.JournalEntry.Nl50WVhCMuqqY3Ud.JournalEntryPage.qm2lJRiqWyr2LRf6",
+    hud: {
+      include: [armyId],
+    },
   },
   [`${changePrefix}-sandstorm`]: {
     id: `${changePrefix}-sandstorm`,
@@ -1039,6 +1065,9 @@ export const armyConditions = {
       ],
     },
     journal: "Compendium.pf1-kingdom-sheet.rules.JournalEntry.Nl50WVhCMuqqY3Ud.JournalEntryPage.WhAGk6DEzmQLBK12",
+    hud: {
+      include: [armyId],
+    },
   },
   [`${changePrefix}-snow`]: {
     id: `${changePrefix}-snow`,
@@ -1057,6 +1086,9 @@ export const armyConditions = {
       ],
     },
     journal: "Compendium.pf1-kingdom-sheet.rules.JournalEntry.Nl50WVhCMuqqY3Ud.JournalEntryPage.oViI7Sz7xSxP5rXv",
+    hud: {
+      include: [armyId],
+    },
   },
   [`${changePrefix}-wind`]: {
     id: `${changePrefix}-wind`,
@@ -1071,6 +1103,9 @@ export const armyConditions = {
       ],
     },
     journal: "Compendium.pf1-kingdom-sheet.rules.JournalEntry.Nl50WVhCMuqqY3Ud.JournalEntryPage.LGLfLNQbfGP2meKG",
+    hud: {
+      include: [armyId],
+    },
   },
 };
 
