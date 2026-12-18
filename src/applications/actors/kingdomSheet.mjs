@@ -181,7 +181,7 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
     context.promotionOptions = pf1ks.config.edicts.promotion;
     context.taxationOptions = pf1ks.config.edicts.taxation;
 
-    // summary
+    // labels
     context.governmentLabel = pf1ks.config.kingdomGovernments[context.system.government];
 
     // kingdom stats
@@ -485,9 +485,7 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
       role: "viceroy",
     });
 
-    this._onSubmit(event, {
-      updateData: { "system.leadership.viceroys": viceroys },
-    });
+    this.actor.update({ "system.leadership.viceroys": viceroys });
   }
 
   static _deleteViceroy(event, target) {
@@ -501,10 +499,7 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
       button: target,
       title: game.i18n.localize("PF1KS.DeleteViceroy"),
       content: `<p>${game.i18n.localize("PF1KS.DeleteViceroyConfirmation")}</p>`,
-      onDelete: () =>
-        this._onSubmit(event, {
-          updateData: { "system.leadership.viceroys": viceroys },
-        }),
+      onDelete: () => this.actor.update({ "system.leadership.viceroys": viceroys }),
     });
   }
 
@@ -543,9 +538,7 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
       title: game.i18n.format("PF1KS.DeleteSettlementTitle", { name: deletedSettlementActor?.name }),
       content: `<p>${game.i18n.localize("PF1KS.DeleteSettlementConfirmation")}</p>`,
       onDelete: async () => {
-        await this._onSubmit(event, {
-          updateData: { "system.settlementProxies": settlements },
-        });
+        await this.actor.update({ "system.settlementProxies": settlements });
 
         await deletedSettlementActor.update({
           "system.-=kingdom": null,
@@ -587,9 +580,7 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
       title: game.i18n.format("PF1KS.DeleteArmyTitle", { name: deletedArmyActor?.name }),
       content: `<p>${game.i18n.localize("PF1KS.DeleteArmyConfirmation")}</p>`,
       onDelete: async () => {
-        await this._onSubmit(event, {
-          updateData: { "system.armies": armies },
-        });
+        await this.actor.update({ "system.armies": armies });
 
         await deletedArmyActor.update({
           "system.-=kingdom": null,
@@ -627,9 +618,7 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
       },
     });
 
-    await this._onSubmit(event, {
-      updateData: { "system.settlementProxies": settlements },
-    });
+    await this.actor.update({ "system.settlementProxies": settlements });
   }
 
   // TODO might need to be static?
@@ -649,9 +638,7 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
       },
     });
 
-    await this._onSubmit(event, {
-      updateData: { "system.armies": armies },
-    });
+    await this.actor.update({ "system.armies": armies });
   }
 
   // TODO might need to be static?
@@ -792,10 +779,10 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
     let created;
     if (actor.type === pf1ks.config.settlementId) {
       created = await this._createSettlementProxy(event, actor._id);
-      this.activateTab("settlements", { group: "primary" });
+      this.changeTab("settlements", "primary");
     } else {
       created = await this._createArmyProxy(event, actor._id);
-      this.activateTab("armies", { group: "primary" });
+      this.changeTab("armies", "primary");
     }
     return created;
   }
@@ -809,7 +796,7 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
     }
 
     if (tabId) {
-      this.activateTab(tabId, { group: "primary" });
+      this.changeTab(tabId, "primary");
     }
   }
 

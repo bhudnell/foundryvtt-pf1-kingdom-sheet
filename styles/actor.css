@@ -57,6 +57,7 @@
 
   .magic-item-section {
     display: flex;
+    flex-direction: row;
     gap: 8px;
 
     .magic-item-container {
@@ -65,12 +66,15 @@
       gap: 4px;
       flex: 1;
 
-      > h3 {
+      > h4 {
         margin: 0;
-        color: #f0f0e0;
-        text-shadow: #000000 1px 1px 0;
-        background: var(--pf1-bg-dark-2);
         text-align: center;
+        text-shadow: 0 0 3px #000;
+        font: var(--modesto);
+        font-size: var(--font-size-20);
+        color: var(--color-text-table-header);
+        background: var(--pf1-bg-dark-3);
+        border: none;
       }
 
       .magic-item {
@@ -92,11 +96,65 @@
   }
 
   .tab.districts {
-    div.item {
-      cursor: pointer;
+    header {
+      display: flex;
+      align-items: center;
+      gap: 4px;
 
-      > a {
-        pointer-events: visible;
+      nav.tabs {
+        flex: 1;
+        flex-wrap: balance;
+        row-gap: 2px;
+
+        div {
+          color: var(--color-text-primary);
+          background: var(--pf1-nav-item-bg);
+          -webkit-border-top-left-radius: var(--pf1-border-radius);
+          border-top-left-radius: var(--pf1-border-radius);
+          -webkit-border-top-right-radius: var(--pf1-border-radius);
+          border-top-right-radius: var(--pf1-border-radius);
+          font: var(--modesto);
+          font-size: var(--font-size-20);
+          flex: 1;
+          padding: 0.25rem 0;
+          text-decoration: none;
+          display: flex;
+          gap: 4px;
+          justify-content: center;
+
+          height: var(--pf1-nav-height);
+          white-space: nowrap;
+          border: 1px solid transparent;
+          margin: 0;
+
+          &.active {
+            background: var(--pf1-nav-active-bg);
+            color: var(--pf1-nav-text);
+
+            a {
+              color: var(--pf1-nav-text);
+            }
+          }
+
+          a {
+            pointer-events: visible;
+            flex: 0;
+            align-self: center;
+            font-size: var(--font-size-16);
+            background: unset;
+          }
+        }
+
+        .icon {
+          flex: 0;
+          padding: 0 8px;
+          display: flex;
+          align-items: center;
+        }
+      }
+
+      .controls a {
+        font-size: var(--font-size-16);
       }
     }
 

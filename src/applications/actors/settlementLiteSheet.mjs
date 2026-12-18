@@ -133,10 +133,7 @@ export class SettlementLiteSheet extends pf1.applications.actor.abstract.ActorSh
       button: event.currentTarget,
       title: game.i18n.format("PF1.DeleteItemTitle", { name: deletedItem }),
       content: `<p>${game.i18n.localize("PF1.DeleteItemConfirmation")}</p>`,
-      onDelete: () =>
-        this._onSubmit(event, {
-          updateData: { [`system.magicItems.${itemType}.items`]: magicItems },
-        }),
+      onDelete: () => this.actor.update({ [`system.magicItems.${itemType}.items`]: magicItems }),
     });
   }
 
@@ -172,7 +169,7 @@ export class SettlementLiteSheet extends pf1.applications.actor.abstract.ActorSh
     }
 
     if (tabId) {
-      this.activateTab(tabId, { group: "primary" });
+      this.changeTab(tabId, "primary");
     }
   }
 

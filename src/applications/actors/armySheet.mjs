@@ -198,7 +198,7 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
     }
 
     if (tabId) {
-      this.activateTab(tabId, { group: "primary" });
+      this.changeTab(tabId, "primary");
     }
   }
 

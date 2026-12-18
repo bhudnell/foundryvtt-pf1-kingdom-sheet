@@ -919,6 +919,7 @@ export const armyConditions = {
     hud: {
       include: [armyId],
     },
+    showInBuffsTab: false,
   },
   [`${changePrefix}-ambush`]: {
     id: `${changePrefix}-ambush`,
@@ -928,6 +929,7 @@ export const armyConditions = {
     hud: {
       include: [armyId],
     },
+    showInBuffsTab: false,
   },
   [`${changePrefix}-battlefield-advantage`]: {
     id: `${changePrefix}-battlefield-advantage`,
@@ -951,6 +953,7 @@ export const armyConditions = {
     hud: {
       include: [armyId],
     },
+    showInBuffsTab: false,
   },
   [`${changePrefix}-darkness`]: {
     id: `${changePrefix}-darkness`,
@@ -974,6 +977,7 @@ export const armyConditions = {
     hud: {
       include: [armyId],
     },
+    showInBuffsTab: false,
   },
   [`${changePrefix}-dim-light`]: {
     id: `${changePrefix}-dim-light`,
@@ -992,6 +996,7 @@ export const armyConditions = {
     hud: {
       include: [armyId],
     },
+    showInBuffsTab: false,
   },
   [`${changePrefix}-fog`]: {
     id: `${changePrefix}-fog`,
@@ -1013,6 +1018,7 @@ export const armyConditions = {
     hud: {
       include: [armyId],
     },
+    showInBuffsTab: false,
   },
   [`${changePrefix}-fortifications`]: {
     id: `${changePrefix}-fortifications`,
@@ -1030,6 +1036,7 @@ export const armyConditions = {
     hud: {
       include: [armyId],
     },
+    showInBuffsTab: false,
   },
   [`${changePrefix}-rain`]: {
     id: `${changePrefix}-rain`,
@@ -1047,6 +1054,7 @@ export const armyConditions = {
     hud: {
       include: [armyId],
     },
+    showInBuffsTab: false,
   },
   [`${changePrefix}-sandstorm`]: {
     id: `${changePrefix}-sandstorm`,
@@ -1068,6 +1076,7 @@ export const armyConditions = {
     hud: {
       include: [armyId],
     },
+    showInBuffsTab: false,
   },
   [`${changePrefix}-snow`]: {
     id: `${changePrefix}-snow`,
@@ -1089,6 +1098,7 @@ export const armyConditions = {
     hud: {
       include: [armyId],
     },
+    showInBuffsTab: false,
   },
   [`${changePrefix}-wind`]: {
     id: `${changePrefix}-wind`,
@@ -1106,6 +1116,7 @@ export const armyConditions = {
     hud: {
       include: [armyId],
     },
+    showInBuffsTab: false,
   },
 };
 

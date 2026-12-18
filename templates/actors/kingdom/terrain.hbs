@@ -1,8 +1,5 @@
 <section class="tab terrain {{ @root.tabs.primary.terrain.cssClass }}" data-group="primary" data-tab="terrain">
-  {{> "systems/pf1/templates/actors/parts/actor-item-nav-filters.hbs"
-    category="terrain"
-    sections=terrain
-  }}
+  {{> "systems/pf1/templates/actors/parts/actor-item-nav-filters.hbs" category="terrain" sections=terrain}}
 
   <ol class="item-groups-list">
     {{#each terrain as |section sid|}}
@@ -10,7 +7,7 @@
         <ol class="item-list">
           <li class="item-list-header">
             <div class="item-name">
-              <h3>{{ label }}</h3>
+              <h3>{{label}}</h3>
             </div>
 
             {{#if (eq id "scenes")}}
@@ -40,21 +37,21 @@
               <div class="item-image" style="background-image: url({{ img }})"></div>
               <div class="item-name">
                 {{#unless (eq ../id "scenes")}}
-          <span class="quantity">{{ quantity }}</span>
-          {{/unless}}
-                <h4>{{ name }}</h4>
+                  <span class="quantity">{{quantity}}</span>
+                {{/unless}}
+                <h4>{{name}}</h4>
               </div>
 
               {{#if (eq ../id "scenes")}}
-        <span class="item-detail item-number"> {{ hexes }} </span>
-        {{/if}}
+                <span class="item-detail item-number"> {{hexes}} </span>
+              {{/if}}
 
-              <span class="item-detail item-number-large">{{ economy }}</span>
-              <span class="item-detail item-number">{{ loyalty }}</span>
-              <span class="item-detail item-number-large">{{ stability }}</span>
-              <span class="item-detail item-number">{{ consumption }}</span>
-              <span class="item-detail item-number">{{ bonusBP }}</span>
-              <span class="item-detail item-number">{{ defense }}</span>
+              <span class="item-detail item-number-large">{{economy}}</span>
+              <span class="item-detail item-number">{{loyalty}}</span>
+              <span class="item-detail item-number-large">{{stability}}</span>
+              <span class="item-detail item-number">{{consumption}}</span>
+              <span class="item-detail item-number">{{bonusBP}}</span>
+              <span class="item-detail item-number">{{defense}}</span>
             </li>
           {{/each}}
         </ol>

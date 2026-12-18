@@ -1,75 +1,88 @@
-<div class="inventory-filters flexrow">
-  {{~> "systems/pf1/templates/internal/item-search.hbs" category="events"}}
+<section class="tab events {{ @root.tabs.primary.events.cssClass }}" data-group="primary" data-tab="events">
+  {{> "systems/pf1/templates/actors/parts/actor-item-nav-filters.hbs" category="events" sections=events}}
 
-  <ul class="filter-list flexrow" data-category="events">
-    {{#each sections.events as |section sid|}}
-    <li class="filter-rule" data-category="events" data-filter="{{ section.id }}">{{ section.label }}</li>
-    {{/each}}
-  </ul>
-</div>
+  <ol class="item-groups-list">
+    {{#each events}}
+      {{#unless _hidden}}
+        <ol
+          class="item-list"
+          data-list="{{ id }}"
+          data-type="{{ create.type }}"
+          data-subtype="{{ create.system.subType }}"
+        >
+          <li class="item-list-header">
+            <div class="item-name">
+              <h3>{{label}}</h3>
+            </div>
 
-<ol class="item-groups-list">
-  {{#each sections.events as |section sid|}}
-  {{#unless section._hidden}}
-  <ol class="item-list">
-    <li class="item-list-header flexrow">
-      <div class="item-name">
-        <h3>{{ section.label }}</h3>
-      </div>
+            <div class="item-detail item-number"><label>{{localize "PF1KS.Turn"}}</label></div>
 
-      <div class="item-detail item-number">
-        <label>{{localize "PF1KS.Turn"}}</label>
-      </div>
+            <div class="item-detail item-number"><i class="fas fa-repeat" data-tooltip="PF1KS.Continuous"></i></div>
 
-      <div class="item-detail item-number">
-        <i class="fas fa-repeat" data-tooltip="PF1KS.Continuous"></i>
-      </div>
+            <div class="item-controls">
+              {{#if @root.edit}}
+                <a
+                  class="item-control item-create"
+                  data-action="createItem"
+                  data-tooltip="PF1.Create.Item.Verb"
+                  data-create="{{ path }}"
+                >
+                  <i class="fas fa-plus"></i>
+                </a>
+                <a data-action="browse" data-source="{{ path }}" data-tooltip="PF1.CompendiumBrowser.Browse">
+                  <i class="fas fa-search"></i>
+                </a>
+              {{/if}}
+            </div>
+          </li>
 
-      {{#if @root.owner}}
-      <div class="item-controls">
-        <a class="item-control item-create" data-tooltip="PF1.CreateItem" data-create="{{ section.path }}">
-          <i class="fas fa-plus"></i>
-        </a>
-        <a data-action="browse" data-source="{{ path }}" data-tooltip="{{ section.browseLabel }}">
-          <i class="fas fa-folder-plus"></i>
-        </a>
-      </div>
-      {{/if}}
-    </li>
+          {{#each items}}
+            <li
+              class="item flexrow draggable"
+              data-item-id="{{ id }}"
+              data-name="{{ item.name }}"
+            >
+              <div
+                class="item-image"
+                style="background-image: url({{ img }})"
+                data-action="displayItemCard"
+                data-tooltip="PF1.DisplayInChat"
+              >
+              </div>
+              <div
+                class="item-name"
+                data-action="toggleItemSummary"
+              >
+                <h4>{{name}}</h4>
+              </div>
 
-    {{#each section.items as |item iid|}}
-    <li class="item flexrow" data-item-id="{{ item.id }}">
-      <div class="item-name rollable">
-        <div
-          class="item-image"
-          style="background-image: url(&quot;{{ item.img }}&quot;)"
-          data-tooltip="PF1.DisplayInChat"
-        ></div>
-        <h4>{{ item.name }}</h4>
-      </div>
+              <div class="item-detail item-number"><span>{{system.turn}}</span></div>
 
-      <div class="item-detail item-number">
-        <span>{{ item.system.turn }}</span>
-      </div>
+              <a class="item-detail item-number" data-action="toggleItemData" data-name="continuous">
+                {{#if system.continuous}}
+                  <i class="fas fa-check"></i>
+                {{else}}
+                  <i class="fas fa-times"></i>
+                {{/if}}
+              </a>
 
-      <a class="item-detail item-number item-toggle-data" data-name="continuous">
-        {{#if item.system.continuous}}
-        <i class="fas fa-check"></i>
-        {{else}}
-        <i class="fas fa-times"></i>
-        {{/if}}
-      </a>
-
-      {{#if @root.owner}}
-      <div class="item-controls">
-        <a class="item-control item-edit" data-tooltip="PF1.EditItem"><i class="fas fa-edit"></i></a>
-        <a class="item-control item-duplicate" data-tooltip="PF1.DuplicateItem"><i class="fas fa-copy"></i></a>
-        <a class="item-control item-delete" data-tooltip="PF1.DeleteItem"><i class="fas fa-trash"></i></a>
-      </div>
-      {{/if}}
-    </li>
+              <div class="item-controls">
+                {{#if @root.edit}}
+                  <a class="item-control item-edit" data-action="editItem" data-tooltip="PF1.Edit.Item"><i
+                      class="fas fa-edit fa-fw"
+                    ></i></a>
+                  <a class="item-control item-duplicate" data-action="dupeItem" data-tooltip="PF1.Duplicate.Item"><i
+                      class="fas fa-copy fa-fw"
+                    ></i></a>
+                  <a class="item-control item-delete" data-action="deleteItem" data-tooltip="PF1.Delete.Item.Verb"><i
+                      class="fas fa-trash fa-fw"
+                    ></i></a>
+                {{/if}}
+              </div>
+            </li>
+          {{/each}}
+        </ol>
+      {{/unless}}
     {{/each}}
   </ol>
-  {{/unless}}
-  {{/each}}
-</ol>
+</section>

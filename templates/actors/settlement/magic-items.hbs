@@ -1,19 +1,21 @@
-<div class="magic-item-section item-groups-list">
-  {{#each magicItems}}
-  <div class="magic-item-container" data-type="{{ key }}">
-    <h3 data-tooltip-extended="magic-items.{{ key }}">
-      {{#if error}}
-      <i class="fa-solid fa-triangle-exclamation" data-tooltip="{{ error }}"></i>
-      {{/if}}
-      <span>{{ label }}</span>
-      <span>({{ count }})</span>
-    </h3>
-    {{#each items as |item iidx|}}
-    <div class="magic-item" data-item-id="{{ iidx }}">
-      <input type="text" name="system.magicItems.{{../key}}.items.{{ iidx }}" value="{{ this }}" />
-      <a class="magic-item-delete" data-tooltip="PF1.DeleteItem"><i class="fas fa-trash"></i></a>
-    </div>
+<section class="tab magicItems {{ @root.tabs.primary.magicItems.cssClass }}" data-group="primary" data-tab="magicItems">
+  <div class="magic-item-section item-groups-list">
+    {{#each magicItems}}
+      <div class="magic-item-container" data-type="{{ key }}">
+        <h4 data-tooltip-extended="magic-items.{{ key }}">
+          {{#if error}}
+            <i class="fa-solid fa-triangle-exclamation" data-tooltip="{{ error }}"></i>
+          {{/if}}
+          <span>{{label}}</span>
+          <span>({{count}})</span>
+        </h4>
+        {{#each items as |item iidx|}}
+          <div class="magic-item" data-item-id="{{ iidx }}">
+            <input type="text" name="system.magicItems.{{../key}}.items.{{ iidx }}" value="{{ this }}" />
+            <a class="magic-item-delete" data-tooltip="PF1.DeleteItem"><i class="fas fa-trash"></i></a>
+          </div>
+        {{/each}}
+      </div>
     {{/each}}
   </div>
-  {{/each}}
-</div>
+</section>
