@@ -34,9 +34,6 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
     actions: {
       toggleItemData: this._toggleItemData,
 
-      rollKingdomStat: this._rollKingdomStat,
-      rollEventChance: this._rollEventChance,
-
       createDistrict: this._createDistrict,
       deleteDistrict: this._deleteDistrict,
 
@@ -203,7 +200,7 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
         this._prepareEvents(context);
         break;
       case "notes":
-        this._prepareNotes(context);
+        await this._prepareNotes(context);
         break;
     }
 
@@ -412,8 +409,8 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
 
     this._onDelete({
       button: target,
-      title: game.i18n.format("PF1.DeleteItemTitle", { name: deletedItem }),
-      content: `<p>${game.i18n.localize("PF1.DeleteItemConfirmation")}</p>`,
+      title: game.i18n.format("PF1.Delete.Item.Title", { name: deletedItem }),
+      content: `<p>${game.i18n.localize("PF1.Delete.Item.Confirm")}</p>`,
       onDelete: () => this.actor.update({ [`system.magicItems.${itemType}.items`]: magicItems }),
     });
   }
@@ -523,8 +520,8 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
 
       await this._onDelete({
         button: el,
-        title: game.i18n.format("PF1.DeleteItemTitle", { name: building.name }),
-        content: `<p>${game.i18n.localize("PF1.DeleteItemConfirmation")}</p>`,
+        title: game.i18n.format("PF1.Delete.Item.Title", { name: building.name }),
+        content: `<p>${game.i18n.localize("PF1.Delete.Item.Confirm")}</p>`,
         onDelete: async () => await building.delete(),
       });
     }

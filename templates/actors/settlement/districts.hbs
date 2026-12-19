@@ -36,14 +36,14 @@
     {{/if}}
   </header>
 
-  {{#each districts as |district didx|}}
+  {{#each districts}}
     <section class="tab district {{tab.cssClass}}" data-group="districts" data-tab="{{ id }}" data-id="{{ id }}">
       <div class="header">
         <h1>
           <input
             class="blended"
             type="text"
-            name="system.districts.{{ didx }}.name"
+            name="system.districts.{{ @index }}.name"
             value="{{ name }}"
             {{disabled (not @root.edit)}}
           />
@@ -56,25 +56,25 @@
           <div class="info-box-joined">
             <div class="info-box">
               <h5>{{localize "PF1KS.Direction.North"}}</h5>
-              <select name="system.districts.{{ didx }}.borders.north" {{disabled (not @root.edit)}}>
+              <select name="system.districts.{{ @index }}.borders.north" {{disabled (not @root.edit)}}>
                 {{selectOptions @root.districtBorderOptions selected=borders.north}}
               </select>
             </div>
             <div class="info-box">
               <h5>{{localize "PF1KS.Direction.East"}}</h5>
-              <select name="system.districts.{{ didx }}.borders.east" {{disabled (not @root.edit)}}>
+              <select name="system.districts.{{ @index }}.borders.east" {{disabled (not @root.edit)}}>
                 {{selectOptions @root.districtBorderOptions selected=borders.east}}
               </select>
             </div>
             <div class="info-box">
               <h5>{{localize "PF1KS.Direction.South"}}</h5>
-              <select name="system.districts.{{ didx }}.borders.south" {{disabled (not @root.edit)}}>
+              <select name="system.districts.{{ @index }}.borders.south" {{disabled (not @root.edit)}}>
                 {{selectOptions @root.districtBorderOptions selected=borders.south}}
               </select>
             </div>
             <div class="info-box">
               <h5>{{localize "PF1KS.Direction.West"}}</h5>
-              <select name="system.districts.{{ didx }}.borders.west" {{disabled (not @root.edit)}}>
+              <select name="system.districts.{{ @index }}.borders.west" {{disabled (not @root.edit)}}>
                 {{selectOptions @root.districtBorderOptions selected=borders.west}}
               </select>
             </div>

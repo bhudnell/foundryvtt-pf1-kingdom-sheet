@@ -136,6 +136,10 @@
             }
           }
 
+          span {
+            padding: 0 4px;
+          }
+
           a {
             pointer-events: visible;
             flex: 0;

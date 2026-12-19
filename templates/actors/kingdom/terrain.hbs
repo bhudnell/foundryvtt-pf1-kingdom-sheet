@@ -2,7 +2,7 @@
   {{> "systems/pf1/templates/actors/parts/actor-item-nav-filters.hbs" category="terrain" sections=terrain}}
 
   <ol class="item-groups-list">
-    {{#each terrain as |section sid|}}
+    {{#each terrain}}
       {{#unless _hidden}}
         <ol class="item-list">
           <li class="item-list-header">

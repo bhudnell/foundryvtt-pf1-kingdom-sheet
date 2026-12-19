@@ -166,7 +166,7 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
         this._prepareArmies(context);
         break;
       case "notes":
-        this._prepareNotes(context);
+        await this._prepareNotes(context);
         break;
     }
 
