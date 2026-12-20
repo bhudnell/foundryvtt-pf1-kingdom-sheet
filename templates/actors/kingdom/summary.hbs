@@ -4,7 +4,8 @@
       class="profile"
       src="{{ actor.img }}"
       {{#if @root.edit}}
-        data-edit="img" data-action="editImage"
+      data-edit="img"
+      data-action="editImage"
       {{/if}}
     />
 
@@ -21,7 +22,7 @@
         </h1>
         <div class="info-box">
           <h5>{{localize "PF1KS.Turn"}}</h5>
-          <span class="value text-box direct" name="system.turn" data-dtype="Number">{{ system.turn }}</span>
+          <span class="value text-box direct" name="system.turn" data-dtype="Number">{{system.turn}}</span>
         </div>
       </div>
     </div>
@@ -40,13 +41,14 @@
               name="system.government"
               {{disabled (not @root.edit)}}
             >
-              {{selectOptions
+              {{
+                selectOptions
                 governmentOptions
                 selected=system.government
               }}
             </select>
           {{else}}
-          <span class="value">{{ governmentLabel }}</span>
+            <span class="value">{{governmentLabel}}</span>
           {{/if}}
         </div>
         <div class="info-box" data-tooltip-extended="alignment">
@@ -55,7 +57,8 @@
             name="system.details.alignment"
             {{disabled (not @root.edit)}}
           >
-            {{selectOptions
+            {{
+              selectOptions
               alignmentOptions
               selected=system.alignment
               blank=""
@@ -64,11 +67,11 @@
         </div>
         <div class="info-box">
           <h5>{{localize "PF1.Size"}}</h5>
-          <span class="value">{{ system.size }}</span>
+          <span class="value">{{system.size}}</span>
         </div>
         <div class="info-box">
           <h5>{{localize "PF1KS.Population"}}</h5>
-          <span class="value">{{ system.population }}</span>
+          <span class="value">{{system.population}}</span>
         </div>
       </div>
     </div>
@@ -77,27 +80,28 @@
     <div class="info-box-joined">
       <div class="info-box" data-tooltip-extended="controlDC">
         <h5>{{localize "PF1KS.ControlDC"}}</h5>
-        <span class="value">{{ system.controlDC }}</span>
+        <span class="value">{{system.controlDC}}</span>
       </div>
       <div class="info-box">
         <h5>
           {{#if unrestError}}
-          <i class="fa-solid fa-triangle-exclamation" data-tooltip="{{ unrestError }}"></i>
+            <i class="fa-solid fa-triangle-exclamation" data-tooltip="{{ unrestError }}"></i>
           {{/if}} <span>{{localize "PF1KS.Unrest"}}</span>
         </h5>
-        <span class="value text-box direct" name="system.unrest" data-dtype="Number">{{ system.unrest }}</span>
+        <span class="value text-box direct" name="system.unrest" data-dtype="Number">{{system.unrest}}</span>
       </div>
       <div class="info-box" data-tooltip-extended="consumption">
         <h5>{{localize "PF1KS.Consumption"}}</h5>
-        <span class="value">{{ system.consumption.total }}</span>
+        <span class="value">{{system.consumption.total}}</span>
       </div>
       <div class="info-box">
         <h5>{{localize "PF1KS.Treasury"}}</h5>
-        <span class="value text-box direct" name="system.treasury" data-dtype="Number">{{ system.treasury }}</span>
+        <span class="value text-box direct" name="system.treasury" data-dtype="Number">{{system.treasury}}</span>
       </div>
       <div class="info-box" data-tooltip-extended="bonusBP">
         <h5>{{localize "PF1KS.BonusBPShort"}}</h5>
-        <span class="value">{{numberFormat
+        <span class="value">{{
+            numberFormat
             system.bonusBP.total
             sign=true
           }}</span>
@@ -105,9 +109,10 @@
       <div class="info-box" data-tooltip-extended="bpStorage">
         <h5>{{localize "PF1KS.BPStorage"}}</h5>
         <div class="value">
-          <span class="text-box direct" name="system.bpStorage.current" data-dtype="Number"
-          >{{ system.bpStorage.current }}</span>
-          <span class="separator">/</span> <span class="text-box readonly">{{ system.bpStorage.max }}</span>
+          <span class="text-box direct" name="system.bpStorage.current" data-dtype="Number">{{
+              system.bpStorage.current
+            }}</span>
+          <span class="separator">/</span> <span class="text-box readonly">{{system.bpStorage.max}}</span>
         </div>
       </div>
     </div>
@@ -120,9 +125,10 @@
         {{#each stats}}
           <div class="info-box" data-tooltip-extended="{{ id }}">
             <h5 class="kingdom-stat" data-action="rollKingdomStat" data-kingdom-stat="{{ id }}">
-              <a class="rollable"></a> <span>{{ label }}</span>
+              <a class="rollable"></a> <span>{{label}}</span>
             </h5>
-            <span class="value">{{numberFormat
+            <span class="value">{{
+                numberFormat
                 value.total
                 sign=true
               }}</span>
@@ -140,7 +146,8 @@
             name="system.edicts.holiday"
             {{disabled (not @root.edit)}}
           >
-            {{selectOptions
+            {{
+              selectOptions
               holidayOptions
               selected=system.edicts.holiday
               blank=""
@@ -153,7 +160,8 @@
             name="system.edicts.promotion"
             {{disabled (not @root.edit)}}
           >
-            {{selectOptions
+            {{
+              selectOptions
               promotionOptions
               selected=system.edicts.promotion
               blank=""
@@ -166,7 +174,8 @@
             name="system.edicts.taxation"
             {{disabled (not @root.edit)}}
           >
-            {{selectOptions
+            {{
+              selectOptions
               taxationOptions
               selected=system.edicts.taxation
               blank=""
@@ -184,8 +193,9 @@
         <div class="info-box-joined">
           {{#each modifiers}}
             <div class="info-box" data-tooltip-extended="{{ id }}">
-              <h5>{{ label }}</h5>
-              <span class="value">{{numberFormat
+              <h5>{{label}}</h5>
+              <span class="value">{{
+                  numberFormat
                   value.total
                   sign=true
                 }}</span>
@@ -204,10 +214,10 @@
           <div class="info-box">
             <h5>{{localize @key}}</h5>
             {{#if (eq this @root.infinity)}}
-          <i class="value fa-solid fa-infinity"></i>
-          {{else}}
-          <span class="value">{{ this }}</span>
-          {{/if}}
+              <i class="value fa-solid fa-infinity"></i>
+            {{else}}
+              <span class="value">{{this}}</span>
+            {{/if}}
           </div>
         {{/each}}
       </div>
@@ -217,20 +227,22 @@
       <div class="info-box-header">
         <h3>
           {{#if fameInfamyError}}
-        <i class="fa-solid fa-triangle-exclamation" data-tooltip="{{ fameInfamyError }}"></i>
-        {{/if}} <span>{{localize "PF1KS.Settings.FameInfamy"}}</span>
+            <i class="fa-solid fa-triangle-exclamation" data-tooltip="{{ fameInfamyError }}"></i>
+          {{/if}} <span>{{localize "PF1KS.Settings.FameInfamy"}}</span>
         </h3>
         <div class="info-box-joined">
           <div class="info-box" data-tooltip-extended="fame">
             <h5>{{localize "PF1KS.Fame"}}</h5>
-            <span class="value text-box direct" name="system.fame.base" data-dtype="Number">{{numberFormat
+            <span class="value text-box direct" name="system.fame.base" data-dtype="Number">{{
+                numberFormat
                 system.fame.total
                 sign=true
               }}</span>
           </div>
           <div class="info-box" data-tooltip-extended="infamy">
             <h5>{{localize "PF1KS.Infamy"}}</h5>
-            <span class="value text-box direct" name="system.infamy.base" data-dtype="Number">{{numberFormat
+            <span class="value text-box direct" name="system.infamy.base" data-dtype="Number">{{
+                numberFormat
                 system.infamy.total
                 sign=true
               }}</span>

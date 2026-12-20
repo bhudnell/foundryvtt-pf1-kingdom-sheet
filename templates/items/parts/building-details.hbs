@@ -20,9 +20,9 @@
   <label>{{localize "PF1KS.LotSize"}}</label>
   <div class="form-fields">
     {{#if isCustom}}
-    {{numberInput system.lotSize name="system.customLotSize" step=1 min=0}}
+      {{numberInput system.lotSize name="system.customLotSize" step=1 min=0}}
     {{else}}
-    <span>{{ system.lotSize }}</span>
+      <span>{{system.lotSize}}</span>
     {{/if}}
   </div>
 </div>
@@ -31,9 +31,9 @@
   <label>{{localize "PF1KS.Cost"}}</label>
   <div class="form-fields">
     {{#if isCustom}}
-    {{numberInput system.cost name="system.customCost" step=1 min=0}}
+      {{numberInput system.cost name="system.customCost" step=1 min=0}}
     {{else}}
-    <span>{{ system.cost }}</span>
+      <span>{{system.cost}}</span>
     {{/if}}
   </div>
 </div>

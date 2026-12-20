@@ -11,7 +11,7 @@
             name="system.settings.{{ name }}"
             {{checked value}}
           />
-          {{ label }}
+          {{label}}
         </label>
       </div>
     {{/each}}
@@ -29,14 +29,14 @@
             name="system.settings.optionalRules.{{ name }}"
             {{checked value}}
           />
-          {{ label }}
+          {{label}}
         </label> <a data-action="journal" data-uuid="{{ compendiumEntry }}"> <i class="fa-solid fa-book"></i> </a>
       </div>
     {{/each}}
   </fieldset>
 
   <fieldset>
-    <legend>{{ hexColor.label }}</legend>
+    <legend>{{hexColor.label}}</legend>
 
     <color-picker class="hex-color" name="system.settings.color" value="{{ hexColor.value }}" />
   </fieldset>
