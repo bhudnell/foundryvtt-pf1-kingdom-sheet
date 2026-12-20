@@ -1,7 +1,9 @@
 ## For this release
 
 - convert leadership into items like system did for skills
--
+- create a generic actor-sheet hbs template if theyre all the same
+- create a base ActorSheet type?
+- create a base ActorModel type?
 
 # For future releases
 

@@ -113,6 +113,8 @@
 }
 
 .application.sheet.pf1ks .info-box select {
+  flex: 1;
+  text-align: -webkit-center;
   border: unset;
 }
 

@@ -858,7 +858,7 @@ export const compendiumEntries = {
 export const armyAttributes = {
   dv: "PF1KS.Army.DV",
   om: "PF1KS.Army.OM",
-  damage: "PF1.DamageBonus",
+  damage: "PF1.Damage.Bonus",
   morale: "PF1KS.Army.Morale",
 };
 

@@ -10,7 +10,7 @@
       }
 
       > div.large {
-        flex: 0 0 66%;
+        grid-column: span 2;
       }
     }
 
@@ -202,17 +202,6 @@
     }
   }
 
-  .tab.settings {
-    > ul {
-      list-style: none;
-      flex: 0;
-    }
-
-    .hex-color {
-      width: fit-content;
-    }
-  }
-
   .subdetails-body {
     display: flex;
     flex-direction: column;
@@ -239,34 +228,38 @@
   }
 
   .tab.commander {
-    .commander-picker {
-      min-width: 0;
-
-      > select {
-        width: 100%;
-      }
-    }
-
-    .header {
-      flex: 0;
-      display: flex;
-      flex-direction: column;
+    .commander {
       gap: 8px;
-      margin-bottom: 8px;
-    }
 
-    .form-group label {
-      flex: 0 0 120px;
-      text-align: right;
-    }
+      .commander-info {
+        height: 100%;
 
-    .form-group select {
-      flex: 0 0 400px;
+        img {
+          border: none;
+          flex: 0 0 48px;
+          width: 48px;
+        }
+
+        h3 {
+          border: unset;
+        }
+
+        .controls {
+          flex-flow: column wrap;
+          flex: 0;
+          gap: 3px;
+          display: flex;
+        }
+      }
     }
   }
 
   .fa-triangle-exclamation {
     color: var(--pf1-color-text-error);
     text-shadow: 0 0 3px var(--pf1-faint);
+  }
+
+  .item-groups-list {
+    flex: 1;
   }
 }

@@ -378,8 +378,9 @@
       "DV": "DV",
       "OM": "OM",
       "Commander": "Commander",
-      "KingdomLeader": "Kingdom Leader?",
-      "ProfSoldier": "Profession (Soldier)",
+      "KingdomLeader": "Kingdom Leader",
+      "ChaMod": "Cha Mod",
+      "ProfSoldier": "Prof. (Soldier)",
       "MoraleBonus": "Morale Bonus",
       "Leadership": "Leadership",
       "CurrentBoons": "Current Boons",
@@ -401,7 +402,8 @@
         "MagWeapons": "Magic Weapons",
         "Mounts": "Mounts",
         "Ranged": "Ranged Weapons",
-        "Siege": "Siege Engines"
+        "Siege": "Siege Engines",
+        "SiegeCost": "+3 Each"
       },
       "Tactics": "Tactics",
       "CurrentTactics": " Current Tactics",

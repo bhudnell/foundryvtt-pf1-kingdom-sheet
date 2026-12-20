@@ -12,12 +12,16 @@ export class CommanderModel extends foundry.abstract.DataModel {
     return this.actor?.name;
   }
 
+  get img() {
+    return this.actor?.img;
+  }
+
   get chaMod() {
     if (!this.actor) {
       return 0;
     }
 
-    return this.actor.system.abilities.cha.mod;
+    return this.actor.system.abilities.cha.mod ?? 0;
   }
 
   get profSoldier() {

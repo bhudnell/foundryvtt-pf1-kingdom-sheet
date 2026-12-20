@@ -1,10 +1,15 @@
 <span class="flavor-text">
-  {{ flavor }}
+  {{flavor}}
 </span>
 
 <div class="dice-roll">
   <div class="dice-result">
-    <h3 class="roll-total dice-total has-details" data-natural="{{natural}}" data-bonus="{{bonus}}" data-total="{{total}}">
+    <h3
+      class="roll-total dice-total has-details"
+      data-natural="{{natural}}"
+      data-bonus="{{bonus}}"
+      data-total="{{total}}"
+    >
       <i class="fa-solid fa-dice-d20" inert></i>
       <span class="natural">{{d20}}</span>
       <span class="bonus">{{numberFormat bonus sign=true}}</span>
@@ -17,18 +22,18 @@
 </div>
 
 {{#if damageBonus}}
-<span>{{localize "PF1.DamageBonus"}}</span>
-<div class="dice-roll">
-  <div class="dice-result">
-    <h3 class="roll-total dice-total has-details">
-      <span class="total">{{numberFormat damageBonus.total sign=true}}</span>
-    </h3>
+  <span>{{localize "PF1.Damage.Bonus"}}</span>
+  <div class="dice-roll">
+    <div class="dice-result">
+      <h3 class="roll-total dice-total has-details">
+        <span class="total">{{numberFormat damageBonus.total sign=true}}</span>
+      </h3>
 
-    {{{damageTooltip}}}
+      {{{damageTooltip}}}
+    </div>
   </div>
-</div>
 {{/if}}
 
 {{#each properties}}
-{{> "systems/pf1/templates/chat/parts/item-notes.hbs" css=css cssExtra="general-notes" header=header notes=value}}
+  {{> "systems/pf1/templates/chat/parts/item-notes.hbs" css=css cssExtra="general-notes" header=header notes=value}}
 {{/each}}

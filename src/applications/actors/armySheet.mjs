@@ -1,154 +1,205 @@
-import { armyId } from "../../config/config.mjs";
+import { armyId, moduleId } from "../../config/config.mjs";
 
 export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
+  static PRELOAD_TEMPLATES = [`modules/${moduleId}/templates/actors/limited-sheet.hbs`];
+
   static SHEET_CONFIG = {
     label: "PF1KS.Sheet.Army",
     types: [armyId],
     makeDefault: true,
   };
 
-  static get defaultOptions() {
-    const options = super.defaultOptions;
-    return {
-      ...options,
-      classes: [...options.classes, "pf1ks", "army"],
+  static DEFAULT_OPTIONS = {
+    classes: ["pf1ks", "army"],
+    actions: {
+      toggleItemData: this._toggleItemData,
+      togglePairedResource: this._togglePairedResource,
+
+      rollAttribute: this._rollAttribute,
+
+      selectCommander: this._selectCommander,
+      editCommander: this._editCommander,
+      removeCommander: this._removeCommander,
+    },
+  };
+
+  static PARTS = {
+    main: {
+      root: true,
+      template: `modules/${moduleId}/templates/actors/army-sheet.hbs`,
+    },
+    summary: {
+      template: `modules/${moduleId}/templates/actors/army/summary.hbs`,
+    },
+    features: {
+      template: `modules/${moduleId}/templates/actors/army/features.hbs`,
+    },
+    commander: {
+      template: `modules/${moduleId}/templates/actors/army/commander.hbs`,
+    },
+    conditions: {
+      template: `modules/${moduleId}/templates/actors/army/conditions.hbs`,
+    },
+    notes: {
+      template: `modules/${moduleId}/templates/actors/components/notes.hbs`,
+    },
+  };
+
+  static TABS = {
+    primary: {
+      initial: "summary",
       tabs: [
-        {
-          navSelector: "nav.tabs[data-group='primary']",
-          contentSelector: "section.primary-body",
-          initial: "summary",
-          group: "primary",
-        },
+        { id: "summary", label: "PF1.Summary" },
+        { id: "features", label: "PF1KS.Features" },
+        { id: "commander", label: "PF1KS.Army.Commander" },
+        { id: "conditions", label: "PF1.ConditionPlural" },
+        { id: "notes", label: "PF1.Notes" },
       ],
-    };
+    },
+  };
+
+  _initializeApplicationOptions(options) {
+    options = super._initializeApplicationOptions(options);
+
+    options.window.controls = options.window.controls.filter((o) => !["migrate"].includes(o.action));
+
+    return options;
   }
 
-  get template() {
-    return `modules/${pf1ks.config.moduleId}/templates/actors/army/${this.isEditable ? "edit" : "view"}.hbs`;
+  _configureRenderParts(options) {
+    if (this.limited) {
+      return {
+        limited: {
+          template: `modules/${moduleId}/templates/actors/limited-sheet.hbs`,
+          scrollable: [".biography"],
+        },
+      };
+    }
+
+    return super._configureRenderParts(options);
   }
 
-  async getData() {
+  async _prepareContext(options) {
     const actor = this.actor;
-    const actorData = actor.system;
+    const system = actor.system;
+
+    const editable = this.isEditable;
+    const safeEditable = editable && !this.isFragile;
     const isOwner = actor.isOwner;
 
-    const data = {
-      ...this.actor,
-      owner: isOwner,
-      enrichedNotes: await foundry.applications.ux.TextEditor.implementation.enrichHTML(actorData.notes.value ?? "", {
-        rolldata: actor.getRollData(),
-        async: true,
-        secrets: this.object.isOwner,
-        relativeTo: this.actor,
-      }),
-      editable: this.isEditable,
+    const context = {
+      editable: safeEditable,
+      isOwner,
+      locked: !safeEditable,
+      edit: safeEditable && this.isEdit,
+      play: safeEditable && this.isPlay,
+
+      actor,
+      system,
+      fields: actor.system.schema.fields,
+
+      limited: this.limited,
       cssClass: isOwner ? "editable" : "locked",
+      tabs: {},
     };
 
-    data.sections = this._prepareItems();
+    for (const groupId of Object.keys(this.constructor.TABS)) {
+      context.tabs[groupId] = this._prepareTabs(groupId);
+    }
 
+    return context;
+  }
+
+  async _preparePartContext(partId, context, options) {
+    switch (partId) {
+      case "summary":
+        this._prepareSummary(context);
+        break;
+      case "features":
+        this._prepareFeatures(context);
+        break;
+      case "commander":
+        this._prepareCommander(context);
+        break;
+      case "conditions":
+        this._prepareConditions(context);
+        break;
+      case "notes":
+        await this._prepareNotes(context);
+        break;
+    }
+
+    return context;
+  }
+
+  _prepareSummary(context) {
     // selectors
-    data.hdOptions = Object.fromEntries(Object.keys(pf1ks.config.armyHD).map((key) => [key, key]));
-    data.sizeOptions = pf1ks.config.armySizes;
-    data.strategyOptions = pf1ks.config.armyStrategy;
+    context.hdOptions = Object.fromEntries(Object.keys(pf1ks.config.armyHD).map((key) => [key, key]));
+    context.sizeOptions = pf1ks.config.armySizes;
+    context.strategyOptions = pf1ks.config.armyStrategy;
 
-    // summary
-    data.alignmentLabel = pf1.config.alignments[actorData.alignment];
+    // labels
+    context.alignmentLabel = pf1.config.alignments[context.system.alignment];
+  }
 
-    // commander
-    data.commanderOptions = game.actors
-      .filter(
-        (actor) =>
-          actor.permission > CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE &&
-          (actor.type === "character" || actor.type === "npc")
-      )
-      .reduce((acc, actor) => {
-        acc[actor.id] = actor.name;
-        return acc;
-      }, {});
-    data.actorId = actorData.commander.actor?.id;
+  _prepareFeatures(context) {
+    context.features = Object.values(pf1.config.sheetSections.armyFeature)
+      .map(this._cloneSection)
+      .sort((a, b) => a.sort - b.sort);
 
-    // conditions
-    data.conditions = pf1.registry.conditions
-      .values()
+    for (const i of this.actor.itemTypes[pf1ks.config.tacticId]) {
+      const section = context.features.find((section) => this._applySectionFilter(i, section));
+      if (section) {
+        section.items.push(i);
+      }
+    }
+    for (const i of this.actor.itemTypes[pf1ks.config.specialId]) {
+      const section = context.features.find((section) => this._applySectionFilter(i, section));
+      if (section) {
+        section.items.push(i);
+      }
+    }
+
+    this._applyItemSectionFilters("features", context.features);
+  }
+
+  _prepareCommander(context) {
+    // boons
+    context.boons = Object.values(pf1.config.sheetSections.armyCommander)
+      .map(this._cloneSection)
+      .sort((a, b) => a.sort - b.sort);
+
+    for (const i of this.actor.itemTypes[pf1ks.config.boonId]) {
+      const section = context.boons.find((section) => this._applySectionFilter(i, section));
+      if (section) {
+        section.items.push(i);
+      }
+    }
+
+    this._applyItemSectionFilters("boons", context.boons);
+  }
+
+  _prepareConditions(context) {
+    context.conditions = pf1.registry.conditions
       .filter((c) => c.id.startsWith(pf1ks.config.changePrefix))
       .map((cond) => ({
         id: cond.id,
         img: cond.texture,
-        active: actorData.conditions[cond.id] ?? false,
+        active: this.actor.statuses.has(cond.id),
         label: cond.name,
         compendium: cond.journal,
       }));
-
-    return data;
   }
 
-  activateListeners(html) {
-    super.activateListeners(html);
-
-    html.find(".item-toggle-data").on("click", (e) => this._itemToggleData(e));
-    html.find(".resource").on("change", (e) => this._onTogglePairedResource(e));
-
-    html.find(".attribute .rollable").on("click", (e) => this._onRollAttribute(e));
-  }
-
-  _prepareItems() {
-    const items = this.actor.items.map((i) => i).sort((a, b) => (a.sort || 0) - (b.sort || 0));
-    const [features, boons] = items.reduce(
-      (arr, item) => {
-        if (item.type === pf1ks.config.boonId) {
-          arr[1].push(item);
-        } else {
-          arr[0].push(item);
-        }
-        return arr;
-      },
-      [[], []]
-    );
-
-    const featuresSections = Object.values(pf1.config.sheetSections.armyFeature).map((data) => ({ ...data }));
-    for (const i of features) {
-      const section = featuresSections.find((section) => this._applySectionFilter(i, section));
-      if (section) {
-        section.items ??= [];
-        section.items.push(i);
-      }
-    }
-
-    const commanderSections = Object.values(pf1.config.sheetSections.armyCommander).map((data) => ({ ...data }));
-    for (const i of boons) {
-      const section = commanderSections.find((section) => this._applySectionFilter(i, section));
-      if (section) {
-        section.items ??= [];
-        section.items.push(i);
-      }
-    }
-
-    const categories = [
-      { key: "features", sections: featuresSections },
-      { key: "commander", sections: commanderSections },
-    ];
-
-    for (const { key, sections } of categories) {
-      const set = this._filters.sections[key];
-      for (const section of sections) {
-        if (!section) {
-          continue;
-        }
-        section._hidden = set?.size > 0 && !set.has(section.id);
-      }
-    }
-
-    return { features: featuresSections, commander: commanderSections };
-  }
-
-  async _itemToggleData(event) {
+  /**
+   * Sheet Actions
+   */
+  static _toggleItemData(event, target) {
     event.preventDefault();
-    const el = event.currentTarget;
 
-    const itemId = el.closest(".item").dataset.itemId;
+    const itemId = target.closest(".item").dataset.itemId;
     const item = this.actor.items.get(itemId);
-    const property = el.dataset.name;
+    const property = target.dataset.name;
 
     const updateData = { system: {} };
     foundry.utils.setProperty(updateData.system, property, !foundry.utils.getProperty(item.system, property));
@@ -156,35 +207,52 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
     item.update(updateData);
   }
 
-  async _onTogglePairedResource(event) {
-    const pair = event.currentTarget.closest(".resource").dataset.pair;
+  static async _togglePairedResource(event, target) {
+    const pair = target.dataset.pair;
 
-    if (event.target.checked) {
-      this.actor.update({ "system.resources": { [pair]: false } });
+    if (target.checked) {
+      await this.actor.update({ "system.resources": { [pair]: false } });
     }
   }
 
-  async _onRollAttribute(event) {
+  static _rollAttribute(event, target) {
     event.preventDefault();
-    const attribute = event.currentTarget.closest(".attribute").dataset.attribute;
-    this.actor.rollAttribute(attribute, { actor: this.actor });
+    const attribute = target.dataset.attribute;
+    this.actor.system.rollAttribute(attribute);
+  }
+
+  static async _selectCommander(event, target) {
+    target.disable = true;
+
+    try {
+      const newCommander = await pf1.utils.dialog.getActor({
+        // document: true,
+        actors: game.actors.filter(
+          (a) =>
+            ["character", "npc"].includes(a.type) &&
+            a.testUserPermission(game.user, CONST.DOCUMENT_OWNERSHIP_LEVELS.LIMITED)
+        ),
+        empty: false,
+      });
+
+      if (!newCommander) {
+        return;
+      }
+
+      await this.actor.update({ "system.commander.actor": newCommander.id });
+    } finally {
+      target.disable = false;
+    }
+  }
+  static _editCommander(event, target) {
+    this.actor.system.commander.actor.sheet.render(true);
+  }
+
+  static _removeCommander(event, target) {
+    this.actor.update({ "system.commander.actor": null });
   }
 
   // overrides
-  async _onControlAlignment(event) {
-    event.preventDefault();
-    const a = event.currentTarget;
-
-    const items = Object.entries(pf1.config.alignmentsShort).map(([value, label]) => ({ value, label }));
-    const w = new pf1.applications.Widget_ItemPicker(
-      (alignment) => {
-        this.actor.update({ "system.alignment": alignment });
-      },
-      { items, columns: 3 }
-    );
-    w.render(a);
-  }
-
   _focusTabByItem(item) {
     let tabId;
     switch (item.type) {
@@ -202,7 +270,7 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
     }
   }
 
-  async _getTooltipContext(fullId, context) {
+  async _getTooltipContext(id, context) {
     const actor = this.actor;
     const actorData = actor.system;
 
@@ -222,9 +290,6 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
     const paths = [];
     const sources = [];
     let notes;
-
-    const re = /^(?<id>[\w-]+)(?:\.(?<detail>.*))?$/.exec(fullId);
-    const { id } = re?.groups ?? {};
 
     switch (id) {
       case "acr":
@@ -247,8 +312,8 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
         break;
       case "size":
         paths.push({
-          path: game.i18n.localize("PF1KS.Army.ConsumptionScaleFactor"),
-          value: pf1ks.config.armyConsumptionScaling[actorData.size],
+          path: "@size",
+          value: actorData.size,
         });
         break;
       case "speed":
@@ -309,6 +374,12 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
             value: actorData[id].total,
           }
         );
+        if (id === "consumption") {
+          paths.push({
+            path: `@${id}.scaleFactor`,
+            value: actorData[id].scaleFactor,
+          });
+        }
         sources.push({
           sources: actor.getSourceDetails(`system.${id}.total`),
           untyped: true,
@@ -326,112 +397,92 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
             value: ((actorData.strategy - 2) * 2).signedString(),
           },
           {
-            path: game.i18n.localize("PF1.DamageBonus"),
+            path: game.i18n.localize("PF1.Damage.Bonus"),
             value: ((actorData.strategy - 2) * 3).signedString(),
           }
         );
         break;
       case "impArmor":
-        if (actorData.resources.impArmor) {
-          paths.push(
-            {
-              path: game.i18n.localize("PF1KS.Army.DV"),
-              value: "+1",
-            },
-            {
-              path: game.i18n.localize("PF1KS.Consumption"),
-              value: Math.max(Math.floor(pf1ks.config.armyConsumptionScaling[actorData.size] ?? 1), 1).signedString(),
-            }
-          );
-        }
+        paths.push(
+          {
+            path: game.i18n.localize("PF1KS.Army.DV"),
+            value: "+1",
+          },
+          {
+            path: game.i18n.localize("PF1KS.Consumption"),
+            value: Math.max(Math.floor(actorData.consumption.scaleFactor), 1).signedString(),
+          }
+        );
         break;
       case "magArmor":
-        if (actorData.resources.magArmor) {
-          paths.push(
-            {
-              path: game.i18n.localize("PF1KS.Army.DV"),
-              value: "+2",
-            },
-            {
-              path: game.i18n.localize("PF1KS.Consumption"),
-              value: Math.max(
-                Math.floor(2 * (pf1ks.config.armyConsumptionScaling[actorData.size] ?? 1)),
-                1
-              ).signedString(),
-            }
-          );
-        }
+        paths.push(
+          {
+            path: game.i18n.localize("PF1KS.Army.DV"),
+            value: "+2",
+          },
+          {
+            path: game.i18n.localize("PF1KS.Consumption"),
+            value: Math.max(Math.floor(2 * actorData.consumption.scaleFactor), 1).signedString(),
+          }
+        );
         break;
       case "impWeapons":
-        if (actorData.resources.impWeapons) {
-          paths.push(
-            {
-              path: game.i18n.localize("PF1KS.Army.OM"),
-              value: "+1",
-            },
-            {
-              path: game.i18n.localize("PF1KS.Consumption"),
-              value: Math.max(Math.floor(pf1ks.config.armyConsumptionScaling[actorData.size] ?? 1), 1).signedString(),
-            }
-          );
-        }
+        paths.push(
+          {
+            path: game.i18n.localize("PF1KS.Army.OM"),
+            value: "+1",
+          },
+          {
+            path: game.i18n.localize("PF1KS.Consumption"),
+            value: Math.max(Math.floor(actorData.consumption.scaleFactor), 1).signedString(),
+          }
+        );
         break;
       case "magWeapons":
-        if (actorData.resources.magWeapons) {
-          paths.push(
-            {
-              path: game.i18n.localize("PF1KS.Army.OM"),
-              value: "+2",
-            },
-            {
-              path: game.i18n.localize("PF1KS.Consumption"),
-              value: Math.max(
-                Math.floor(2 * (pf1ks.config.armyConsumptionScaling[actorData.size] ?? 1)),
-                1
-              ).signedString(),
-            }
-          );
-        }
+        paths.push(
+          {
+            path: game.i18n.localize("PF1KS.Army.OM"),
+            value: "+2",
+          },
+          {
+            path: game.i18n.localize("PF1KS.Consumption"),
+            value: Math.max(Math.floor(2 * actorData.consumption.scaleFactor), 1).signedString(),
+          }
+        );
         break;
       case "ranged":
-        if (actorData.resources.impArmor) {
-          paths.push({
-            path: game.i18n.localize("PF1KS.Consumption"),
-            value: Math.max(Math.floor(pf1ks.config.armyConsumptionScaling[actorData.size] ?? 1), 1).signedString(),
-          });
-        }
+        paths.push({
+          path: game.i18n.localize("PF1KS.Consumption"),
+          value: Math.max(Math.floor(actorData.consumption.scaleFactor), 1).signedString(),
+        });
         break;
       case "mounts":
-        if (actorData.resources.mounts) {
-          paths.push(
-            {
-              path: game.i18n.localize("PF1KS.Army.DV"),
-              value: "+2",
-            },
-            {
-              path: game.i18n.localize("PF1KS.Army.OM"),
-              value: "+2",
-            },
-            {
-              path: game.i18n.localize("PF1KS.Consumption"),
-              value: Math.max(Math.floor(pf1ks.config.armyConsumptionScaling[actorData.size] ?? 1), 1).signedString(),
-            }
-          );
-        }
+        paths.push(
+          {
+            path: game.i18n.localize("PF1KS.Army.DV"),
+            value: "+2",
+          },
+          {
+            path: game.i18n.localize("PF1KS.Army.OM"),
+            value: "+2",
+          },
+          {
+            path: game.i18n.localize("PF1KS.Consumption"),
+            value: Math.max(Math.floor(actorData.consumption.scaleFactor), 1).signedString(),
+          }
+        );
         break;
       case "siege":
-        if (actorData.resources.seCount) {
-          paths.push(
-            {
-              path: game.i18n.localize("PF1KS.Army.OM"),
-              value: "+2",
-            },
-            {
-              path: game.i18n.localize("PF1KS.Consumption"),
-              value: (3 * actorData.resources.seCount).signedString(),
-            }
-          );
-        }
+        paths.push(
+          {
+            path: game.i18n.localize("PF1KS.Army.OM"),
+            value: "+2",
+          },
+          {
+            path: game.i18n.localize("PF1KS.Consumption"),
+            value: game.i18n.localize("PF1KS.Army.Resources.SiegeCost"),
+          }
+        );
         break;
       case "damage":
         paths.push({
@@ -468,7 +519,7 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
         break;
 
       default:
-        throw new Error(`Invalid extended tooltip identifier "${fullId}"`);
+        throw new Error(`Invalid extended tooltip identifier "${id}"`);
     }
 
     context.header = header;

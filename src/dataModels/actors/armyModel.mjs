@@ -7,9 +7,11 @@ export class ArmyModel extends pf1.models.actor.abstract.BaseActorModel {
   static defineSchema() {
     const fields = foundry.data.fields;
     return {
-      acr: new fields.NumberField(),
+      acr: new fields.NumberField({ nullable: false, initial: 0 }),
       type: new fields.StringField(),
-      alignment: new fields.StringField({ choices: Object.keys(pf1.config.alignments) }),
+      details: new fields.SchemaField({
+        alignment: new fields.StringField({ choices: Object.keys(pf1.config.alignments) }),
+      }),
       size: new fields.StringField({ choices: Object.keys(pf1ks.config.armySizes) }),
       hd: new fields.StringField({ choices: Object.keys(pf1ks.config.armyHD) }),
       strategy: new fields.StringField({ choices: Object.keys(pf1ks.config.armyStrategy), initial: "2" }),
@@ -18,7 +20,7 @@ export class ArmyModel extends pf1.models.actor.abstract.BaseActorModel {
         current: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
       }),
       speed: new fields.SchemaField({
-        base: new fields.NumberField({ min: 0 }),
+        base: new fields.NumberField({ nullable: false, min: 0, initial: 0 }),
       }),
       morale: new fields.SchemaField({
         base: new fields.NumberField({ integer: true, min: -5, max: 4, initial: 0 }),
@@ -45,6 +47,14 @@ export class ArmyModel extends pf1.models.actor.abstract.BaseActorModel {
     };
   }
 
+  static migrateData(source, ...args) {
+    if (typeof source.alignment === "string") {
+      source.details = { alignment: source.alignment };
+    }
+
+    return super.migrateData(source, ...args);
+  }
+
   /**
    * Data prep flow stuff
    */
@@ -57,6 +67,8 @@ export class ArmyModel extends pf1.models.actor.abstract.BaseActorModel {
         total: 0,
       };
     }
+
+    this.consumption.scaleFactor = 1;
 
     this.damage = { total: 0 };
 
@@ -81,9 +93,7 @@ export class ArmyModel extends pf1.models.actor.abstract.BaseActorModel {
    *
    * Called before {@link _prepareIntermediateData}
    */
-  _prepareDependentData() {
-    super._prepareDependentData();
-  }
+  _prepareDependentData() {}
 
   /**
    * TODO do we need anything here? system does for carry weight
@@ -117,7 +127,6 @@ export class ArmyModel extends pf1.models.actor.abstract.BaseActorModel {
     );
 
     // resources
-    const consumptionFactor = pf1ks.config.armyConsumptionScaling[this.size] ?? 1;
     if (this.resources.impArmor) {
       changes.push(
         new pf1.models.components.MetaChange({
@@ -126,7 +135,7 @@ export class ArmyModel extends pf1.models.actor.abstract.BaseActorModel {
           flavor: game.i18n.localize("PF1KS.Army.Resources.ImpArmor"),
         }),
         new pf1.models.components.MetaChange({
-          formula: Math.max(Math.floor(consumptionFactor), 1),
+          formula: Math.max(Math.floor(this.consumption.scaleFactor), 1),
           target: `${pf1ks.config.changePrefix}_consumption`,
           flavor: game.i18n.localize("PF1KS.Army.Resources.ImpArmor"),
         })
@@ -140,7 +149,7 @@ export class ArmyModel extends pf1.models.actor.abstract.BaseActorModel {
           flavor: game.i18n.localize("PF1KS.Army.Resources.MagArmor"),
         }),
         new pf1.models.components.MetaChange({
-          formula: Math.max(Math.floor(2 * consumptionFactor), 1),
+          formula: Math.max(Math.floor(2 * this.consumption.scaleFactor), 1),
           target: `${pf1ks.config.changePrefix}_consumption`,
           flavor: game.i18n.localize("PF1KS.Army.Resources.MagArmor"),
         })
@@ -154,7 +163,7 @@ export class ArmyModel extends pf1.models.actor.abstract.BaseActorModel {
           flavor: game.i18n.localize("PF1KS.Army.Resources.ImpWeapons"),
         }),
         new pf1.models.components.MetaChange({
-          formula: Math.max(Math.floor(consumptionFactor), 1),
+          formula: Math.max(Math.floor(this.consumption.scaleFactor), 1),
           target: `${pf1ks.config.changePrefix}_consumption`,
           flavor: game.i18n.localize("PF1KS.Army.Resources.ImpWeapons"),
         })
@@ -168,7 +177,7 @@ export class ArmyModel extends pf1.models.actor.abstract.BaseActorModel {
           flavor: game.i18n.localize("PF1KS.Army.Resources.MagWeapons"),
         }),
         new pf1.models.components.MetaChange({
-          formula: Math.max(Math.floor(2 * consumptionFactor), 1),
+          formula: Math.max(Math.floor(2 * this.consumption.scaleFactor), 1),
           target: `${pf1ks.config.changePrefix}_consumption`,
           flavor: game.i18n.localize("PF1KS.Army.Resources.MagWeapons"),
         })
@@ -187,7 +196,7 @@ export class ArmyModel extends pf1.models.actor.abstract.BaseActorModel {
           flavor: game.i18n.localize("PF1KS.Army.Resources.Mounts"),
         }),
         new pf1.models.components.MetaChange({
-          formula: Math.max(Math.floor(consumptionFactor), 1),
+          formula: Math.max(Math.floor(this.consumption.scaleFactor), 1),
           target: `${pf1ks.config.changePrefix}_consumption`,
           flavor: game.i18n.localize("PF1KS.Army.Resources.Mounts"),
         })
@@ -196,7 +205,7 @@ export class ArmyModel extends pf1.models.actor.abstract.BaseActorModel {
     if (this.resources.ranged) {
       changes.push(
         new pf1.models.components.MetaChange({
-          formula: Math.max(Math.floor(consumptionFactor), 1),
+          formula: Math.max(Math.floor(this.consumption.scaleFactor), 1),
           target: `${pf1ks.config.changePrefix}_consumption`,
           flavor: game.i18n.localize("PF1KS.Army.Resources.Ranged"),
         })
@@ -234,8 +243,8 @@ export class ArmyModel extends pf1.models.actor.abstract.BaseActorModel {
     this.om.base = Math.floor(this.acr);
     this.om.total = this.om.base;
 
-    this.morale.commander = this.commander.moraleBonus;
-    this.morale.total = this.morale.base + this.morale.commander;
+    this.morale.commander = this.commander.moraleBonus; // TODO commander isnt reliably loaded at this point maybe a getter here?
+    this.morale.total = this.morale.base + this.morale.commander; // or maybe a change instead?
 
     this.tactics.current = this.parent.itemTypes[pf1ks.config.tacticId].length;
     this.tactics.max.base = Math.max(0, Math.floor(this.acr / 2));
@@ -246,6 +255,8 @@ export class ArmyModel extends pf1.models.actor.abstract.BaseActorModel {
     } else {
       this.exp = pf1.config.CR_EXP_LEVELS[this.acr];
     }
+
+    this.consumption.scaleFactor = pf1ks.config.armyConsumptionScaling[this.size] ?? 1;
   }
 
   /**
@@ -477,5 +488,9 @@ export class ArmyModel extends pf1.models.actor.abstract.BaseActorModel {
   // TODO needed?
   getRollData(options = {}) {
     return super.getRollData(options);
+  }
+
+  get alignment() {
+    return this.details.alignment;
   }
 }
