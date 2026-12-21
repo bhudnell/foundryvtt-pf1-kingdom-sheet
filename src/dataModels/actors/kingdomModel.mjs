@@ -688,6 +688,34 @@ export class KingdomModel extends pf1.models.actor.abstract.BaseActorModel {
   getSourceDetails(path, sources) {
     super.getSourceDetails(path, sources);
 
+    // if collapse tooltips, condense events
+    if (this.settings.collapseTooltips) {
+      const collapsed = {
+        [pf1ks.config.kingdomEventId]: {
+          name: game.i18n.localize("PF1KS.Events"),
+          value: 0,
+        },
+      };
+
+      sources = sources.filter((source) => {
+        if (Object.keys(collapsed).includes(source.item?.type)) {
+          collapsed[source.item.type].value += source.value;
+          return false;
+        }
+
+        return true;
+      });
+
+      for (const { name, value } of Object.values(collapsed)) {
+        sources.push(
+          new pf1.components.SourceInfo(value, undefined, {
+            name,
+            builtIn: true,
+          })
+        );
+      }
+    }
+
     // control DC
     if (path === "system.controlDC") {
       sources.push(

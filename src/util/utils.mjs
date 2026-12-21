@@ -68,21 +68,6 @@ export function keepUpdateArray(sourceObj, targetObj, keepPath) {
   foundry.utils.setProperty(targetObj, keepPath, newArray);
 }
 
-export class DefaultChange extends pf1.models.components.Change {
-  constructor(formula, target, flavor, options = {}) {
-    const data = {
-      formula,
-      target,
-      type: "untyped",
-      operator: "add",
-      priority: 1000,
-      flavor: game.i18n.localize(flavor),
-    };
-
-    super(data, options);
-  }
-}
-
 export function registerSetting(
   { config = true, defaultValue = null, key, scope = "world", settingType = String },
   { skipReady = false } = {}

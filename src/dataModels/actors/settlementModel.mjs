@@ -391,6 +391,42 @@ export class SettlementModel extends pf1.models.actor.abstract.BaseActorModel {
   getSourceDetails(path, sources) {
     super.getSourceDetails(path, sources);
 
+    // if collapse tooltips, condense sources into their respective groups
+    if (this.settings.collapseTooltips) {
+      const collapsed = {
+        [pf1ks.config.buildingId]: {
+          name: game.i18n.localize("PF1KS.Buildings"),
+          value: 0,
+        },
+        [pf1ks.config.featureId]: {
+          name: game.i18n.localize("PF1KS.Features"),
+          value: 0,
+        },
+        [pf1ks.config.settlementEventId]: {
+          name: game.i18n.localize("PF1KS.Events"),
+          value: 0,
+        },
+      };
+
+      sources = sources.filter((source) => {
+        if (Object.keys(collapsed).includes(source.item?.type)) {
+          collapsed[source.item.type].value += source.value;
+          return false;
+        }
+
+        return true;
+      });
+
+      for (const { name, value } of Object.values(collapsed)) {
+        sources.push(
+          new pf1.components.SourceInfo(value, undefined, {
+            name,
+            builtIn: true,
+          })
+        );
+      }
+    }
+
     // magic items
     const miRE = /^system\.magicItems\.(?<mi>\w+)\.max$/.exec(path);
     if (miRE) {

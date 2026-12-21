@@ -21,6 +21,8 @@ export const settlementItemTypes = [buildingId, featureId, settlementEventId];
 export const settlementLiteItemTypes = [featureId];
 export const armyItemTypes = [boonId, specialId, tacticId];
 
+export const moduleItemTypes = [buildingId, kingdomEventId, settlementEventId, featureId, boonId, specialId, tacticId];
+
 export const kingdomStats = {
   economy: "PF1KS.Economy",
   loyalty: "PF1KS.Loyalty",
