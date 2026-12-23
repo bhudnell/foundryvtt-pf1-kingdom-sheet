@@ -25,16 +25,11 @@ import { SettlementLiteModel } from "./dataModels/actors/settlementLiteModel.mjs
 import { SettlementModel } from "./dataModels/actors/settlementModel.mjs";
 import { BoonModel } from "./dataModels/items/boonModel.mjs";
 import { BuildingModel } from "./dataModels/items/buildingModel.mjs";
-import { EventModel } from "./dataModels/items/eventModel.mjs";
 import { FeatureModel } from "./dataModels/items/featureModel.mjs";
+import { KingdomEventModel } from "./dataModels/items/kingdomEventModel.mjs";
+import { SettlementEventModel } from "./dataModels/items/settlementEventModel.mjs";
 import { SpecialModel } from "./dataModels/items/specialModel.mjs";
 import { TacticModel } from "./dataModels/items/tacticModel.mjs";
-import { BoonItem } from "./documents/items/boonItem.mjs";
-import { BuildingItem } from "./documents/items/buildingItem.mjs";
-import { EventItem } from "./documents/items/eventItem.mjs";
-import { FeatureItem } from "./documents/items/featureItem.mjs";
-import { SpecialItem } from "./documents/items/specialItem.mjs";
-import { TacticItem } from "./documents/items/tacticItem.mjs";
 import { migrate as moduleDataMigration } from "./migrations/index.mjs";
 import { syncManager } from "./util/syncManager.mjs";
 import { moduleToObject } from "./util/utils.mjs";
@@ -46,6 +41,12 @@ globalThis.pf1ks = moduleToObject({
 
 // keeps module items/actors separate from non-module items/actors
 Hooks.on("preCreateItem", (item, data, context, user) => {
+  // Dont allow creation of improvement items while the item type still sticks around
+  if (item.type === pf1ks.config.improvementId) {
+    ui.notifications.error("PF1KS.ImprovementItemDeprecation", { localize: true });
+    return false;
+  }
+
   if (!item.actor) {
     return;
   }
@@ -188,8 +189,8 @@ Hooks.once("pf1.init", () => {
   CONFIG.Actor.dataModels[pf1ks.config.settlementLiteId] = SettlementLiteModel;
   CONFIG.Actor.dataModels[pf1ks.config.armyId] = ArmyModel;
   CONFIG.Item.dataModels[pf1ks.config.buildingId] = BuildingModel;
-  CONFIG.Item.dataModels[pf1ks.config.kingdomEventId] = EventModel;
-  CONFIG.Item.dataModels[pf1ks.config.settlementEventId] = EventModel;
+  CONFIG.Item.dataModels[pf1ks.config.kingdomEventId] = KingdomEventModel;
+  CONFIG.Item.dataModels[pf1ks.config.settlementEventId] = SettlementEventModel;
   CONFIG.Item.dataModels[pf1ks.config.featureId] = FeatureModel;
   CONFIG.Item.dataModels[pf1ks.config.boonId] = BoonModel;
   CONFIG.Item.dataModels[pf1ks.config.specialId] = SpecialModel;
@@ -710,4 +711,9 @@ Hooks.on("updateActor", async (actor, updates) => {
   }
 
   canvas.kingdom.draw();
+});
+
+// prevents improvement items from showing until item type is removed
+Hooks.on("renderItemCreateDialog", (dialog, html) => {
+  html.querySelector(`option[value="${pf1ks.config.improvementId}"]`).remove();
 });

@@ -1,4 +1,5 @@
 import { boonId } from "../../config/config.mjs";
+
 import { ItemBaseModel } from "./itemBaseModel.mjs";
 
 export class BoonModel extends ItemBaseModel {
@@ -17,6 +18,4 @@ export class BoonModel extends ItemBaseModel {
 
     return schema;
   }
-
-  prepareDerivedData() {}
 }

@@ -1,4 +1,5 @@
 import { featureId } from "../../config/config.mjs";
+
 import { ItemBaseModel } from "./itemBaseModel.mjs";
 
 export class FeatureModel extends ItemBaseModel {
@@ -21,6 +22,4 @@ export class FeatureModel extends ItemBaseModel {
 
     return schema;
   }
-
-  prepareDerivedData() {}
 }

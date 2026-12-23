@@ -1,67 +1,98 @@
-export class ItemBaseModel extends foundry.abstract.TypeDataModel {
-  // TODO whats actually needed here?
+export class ItemBaseModel extends pf1.models.item.abstract.BaseItemModel {
   static metadata = Object.freeze({
-    type: null,
-    label: null,
-    /**
-     * Physical
-     */
-    isPhysical: false,
-    classAssociation: false,
-    supplementLevel: false,
-    /**
-     * Naturally passive?
-     */
-    passive: false,
+    ...super.metadata,
+    passive: true,
   });
 
   static defineSchema() {
     const fields = foundry.data.fields;
 
     const schema = {
-      // uses: new fields.SchemaField({
-      //   per: new fields.StringField({ required: true, initial: "" }),
-      //   value: new fields.NumberField({ required: true, initial: 0 }),
-      //   maxFormula: new fields.StringField({ required: true, initial: "" }),
-      //   autoDeductChargesCost: new fields.StringField({ required: true, initial: "" }),
-      //   rechargeFormula: new fields.StringField({ required: true, initial: "" }),
-      // }),
-      // actions: new fields.ArrayField(new fields.JSONField({ required: true, initial: {} })),
-      description: new fields.SchemaField({
-        value: new fields.StringField({ required: true, initial: "" }),
-        instructions: new fields.StringField({ required: true, initial: "" }),
+      description: new fields.SchemaField(
+        {
+          value: new fields.HTMLField({ required: false, initial: undefined }),
+          superficial: new fields.HTMLField({ required: false, initial: undefined }),
+          instructions: new fields.HTMLField({ required: false, initial: undefined }),
+        },
+        { required: false }
+      ),
+      changes: new fields.TypedObjectField(new fields.EmbeddedDataField(pf1.models.components.Change), {
+        required: false,
       }),
-      changes: new fields.ArrayField(
-        new fields.SchemaField({
-          _id: new fields.StringField({ required: true, initial: "" }),
-          formula: new fields.StringField({ initial: "" }),
-          target: new fields.StringField({ initial: "" }),
-          type: new fields.StringField({ initial: "" }),
-          operator: new fields.StringField({ required: false, initial: undefined }),
-          priority: new fields.NumberField({ required: false, initial: undefined }),
-          continuous: new fields.BooleanField({ required: false, initial: undefined }),
-        })
-      ),
-      contextNotes: new fields.ArrayField(
-        new fields.SchemaField({
-          target: new fields.StringField({ initial: "" }),
-          text: new fields.StringField({ initial: "" }),
-        })
-      ),
-      // sources: new fields.ArrayField(
-      //   new fields.SchemaField({
-      //     title: new fields.StringField({ initial: "" }),
-      //     pages: new fields.StringField({ initial: "" }),
-      //     id: new fields.StringField({ initial: "" }),
-      //     errata: new fields.StringField({ initial: "" }),
-      //     date: new fields.StringField({ initial: "" }),
-      //     publisher: new fields.StringField({ initial: "" }),
-      //   })
-      // ),
+      contextNotes: new fields.TypedObjectField(new fields.EmbeddedDataField(pf1.models.components.ContextNote), {
+        required: false,
+      }),
+      /**
+       * Tracker for pending fragile migrations.
+       *
+       * Data is lost if these are not committed before alteration.
+       */
+      _pending: new fields.ObjectField({
+        required: false,
+        initial: undefined,
+      }),
     };
 
     return schema;
   }
 
-  prepareDerivedData() {}
+  // static pruneData(source) {
+  // }
+
+  // TODO needed?
+  // prepareBaseData() {
+  //   super.prepareBaseData();
+  // }
+
+  // TODO needed?
+  // prepareDerivedData() {
+  //   super.prepareDerivedData();
+  // }
+
+  /**
+   * TODO needed?
+   *
+   * Prepare data dependent on other items
+   *
+   * Called in actor.prepareDerivedData() when all items are guaranteed to be prepared.
+   *
+   * @abstract
+   */
+  // _prepareDependentData() {
+  //   super._prepareDependentData();
+  // }
+
+  // TODO needed?
+  // system uses to update resistances
+  // _preparePostChanges() {
+  //   super._preparePostChanges()
+  // }
+
+  /**
+   * TODO needed?
+   *
+   * Prepare virtual changes
+   *
+   * @abstract
+   * @protected
+   * @category Changes
+   * @param {pf1.models.components.Change[]} changes
+   */
+  // _prepareChanges(changes) {
+  //   super._prepareChanges(changes);
+  // }
+
+  /**
+   * TOOD needed?
+   *
+   * Finalize data after actor and other items are ready.
+   *
+   * Called at end of Item#prepareDerivedData() which is after TypeDataModel#prepareDerivedData()
+   *
+   * @abstract
+   * @internal
+   */
+  // _finalizeData() {
+  //   super._finalizeData();
+  // }
 }

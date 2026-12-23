@@ -1,10 +1,8 @@
-import { kingdomEventId } from "../../config/config.mjs";
 import { ItemBaseModel } from "./itemBaseModel.mjs";
 
 export class EventModel extends ItemBaseModel {
   static metadata = Object.freeze({
     ...super.metadata,
-    type: kingdomEventId, // TODO Need new for Settlement Event?
     label: "PF1KS.Sheet.Event",
   });
 

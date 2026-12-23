@@ -37,28 +37,68 @@
     },
     "Item": {
       "building": {
-        "htmlFields": ["description.value"]
+        "htmlFields": [
+          "description.value",
+          "description.superficial",
+          "description.instructions",
+          "contextNotes.*.text"
+        ]
       },
       "event": {
-        "htmlFields": ["description.value"]
+        "htmlFields": [
+          "description.value",
+          "description.superficial",
+          "description.instructions",
+          "contextNotes.*.text"
+        ]
       },
       "settlementEvent": {
-        "htmlFields": ["description.value"]
+        "htmlFields": [
+          "description.value",
+          "description.superficial",
+          "description.instructions",
+          "contextNotes.*.text"
+        ]
       },
       "improvement": {
-        "htmlFields": ["description.value"]
+        "htmlFields": [
+          "description.value",
+          "description.superficial",
+          "description.instructions",
+          "contextNotes.*.text"
+        ]
       },
       "feature": {
-        "htmlFields": ["description.value"]
+        "htmlFields": [
+          "description.value",
+          "description.superficial",
+          "description.instructions",
+          "contextNotes.*.text"
+        ]
       },
       "boon": {
-        "htmlFields": ["description.value"]
+        "htmlFields": [
+          "description.value",
+          "description.superficial",
+          "description.instructions",
+          "contextNotes.*.text"
+        ]
       },
       "special": {
-        "htmlFields": ["description.value"]
+        "htmlFields": [
+          "description.value",
+          "description.superficial",
+          "description.instructions",
+          "contextNotes.*.text"
+        ]
       },
       "tactic": {
-        "htmlFields": ["description.value"]
+        "htmlFields": [
+          "description.value",
+          "description.superficial",
+          "description.instructions",
+          "contextNotes.*.text"
+        ]
       }
     }
   },

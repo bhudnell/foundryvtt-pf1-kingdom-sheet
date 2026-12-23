@@ -1,4 +1,5 @@
 import { tacticId } from "../../config/config.mjs";
+
 import { ItemBaseModel } from "./itemBaseModel.mjs";
 
 export class TacticModel extends ItemBaseModel {
@@ -19,5 +20,7 @@ export class TacticModel extends ItemBaseModel {
     return schema;
   }
 
-  prepareDerivedData() {}
+  get isActive() {
+    return !this.disabled;
+  }
 }

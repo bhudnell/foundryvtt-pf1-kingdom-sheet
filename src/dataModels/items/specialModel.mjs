@@ -1,4 +1,5 @@
 import { specialId } from "../../config/config.mjs";
+
 import { ItemBaseModel } from "./itemBaseModel.mjs";
 
 export class SpecialModel extends ItemBaseModel {
@@ -17,6 +18,4 @@ export class SpecialModel extends ItemBaseModel {
 
     return schema;
   }
-
-  prepareDerivedData() {}
 }

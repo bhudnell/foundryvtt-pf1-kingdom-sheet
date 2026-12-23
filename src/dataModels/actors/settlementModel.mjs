@@ -11,7 +11,7 @@ export class SettlementModel extends pf1.models.actor.abstract.BaseActorModel {
     const fields = foundry.data.fields;
 
     return {
-      districts: new fields.ArrayField(new fields.EmbeddedDataField(DistrictModel)),
+      districts: new fields.ArrayField(new fields.EmbeddedDataField(DistrictModel)), // TODO maybe make this a TypedObjectField
       magicItems: new fields.SchemaField({
         minor: new fields.SchemaField({
           items: new fields.ArrayField(new fields.StringField()),

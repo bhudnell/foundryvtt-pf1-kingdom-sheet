@@ -1,4 +1,5 @@
 import { buildingId } from "../../config/config.mjs";
+
 import { ItemBaseModel } from "./itemBaseModel.mjs";
 
 export class BuildingModel extends ItemBaseModel {
@@ -47,5 +48,41 @@ export class BuildingModel extends ItemBaseModel {
     return pf1ks.config.buildingTypes[this.type]?.cost ?? 0;
   }
 
-  prepareDerivedData() {}
+  get isActive() {
+    return !this.damaged && this.isAssigned && !this.error;
+  }
+
+  get isAssigned() {
+    const districtIds = this.parent?.parent?.system.districts.map((district) => district.id) ?? [];
+
+    return districtIds.includes(this.districtId);
+  }
+
+  get inGrid() {
+    // no x, y, or lots
+    if (this.x === null || this.y === null || this.lotSize < 1) {
+      return false;
+    }
+
+    // width * height != lot size
+    if (this.lotSize !== this.width * this.height) {
+      return false;
+    }
+
+    return true;
+  }
+
+  get error() {
+    // width * height != lot size
+    if (this.lotSize !== this.width * this.height) {
+      return pf1ks.config.buildingErrors.lotSizeMismatch;
+    }
+
+    // has lots but not placed
+    if (this.lotSize > 0 && (this.x === null || this.y === null)) {
+      return pf1ks.config.buildingErrors.unplacedLotBuilding;
+    }
+
+    return undefined;
+  }
 }
