@@ -16,6 +16,9 @@ export const boonId = `${moduleId}.boon`;
 export const specialId = `${moduleId}.special`;
 export const tacticId = `${moduleId}.tactic`;
 
+// TODO deprecated for v5, remove eventually
+export const improvementId = `${moduleId}.improvement`;
+
 export const kingdomItemTypes = [kingdomEventId];
 export const settlementItemTypes = [buildingId, featureId, settlementEventId];
 export const settlementLiteItemTypes = [featureId];

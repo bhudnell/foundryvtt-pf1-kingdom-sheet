@@ -509,6 +509,7 @@
     "HexUnknownKingdomColorHint": "The color used for claimed hexes that are not assigned to a kingdom.",
     "NoGM": "A GM needs to be logged on to perform this update.",
 
+    "ImprovementItemDeprecation": "Improvement items have been deprecated and will be removed in a future update",
     "NoModuleItemsOnActor": "This actor cannot have Kingdom, Settlement, or Army items.",
     "OnlyKingdomItemsOnActor": "Kingdom actors can only have Kingdom Event items.",
     "OnlySettlementItemsOnActor": "Settlement actors can only have Building, Settlement Feature, and Settlement Event items.",

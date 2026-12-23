@@ -113,4 +113,8 @@ export class MigrateV2 extends BaseMigrate {
   }
 
   static getItemUpdateData(item) {}
+
+  static getItemCreateData(item) {}
+
+  static getItemDeleteData(item) {}
 }

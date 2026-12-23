@@ -1,4 +1,6 @@
-import { BaseMigrate } from "./baseMigrate.mjs";
+import { log } from "../util/utils.mjs";
+
+import { BaseMigrate, truthiness } from "./baseMigrate.mjs";
 
 function getLotDimensions(lotSize) {
   if (lotSize <= 0) {
@@ -20,6 +22,33 @@ function getLotDimensions(lotSize) {
 }
 
 export class MigrateV1 extends BaseMigrate {
+  static async migrateActor(actor) {
+    if (!pf1ks.config.moduleActorTypes.includes(actor.type)) {
+      return;
+    }
+
+    log(`migrating actor '${actor?.name}'`);
+
+    await actor.update(this.getActorUpdateData(actor));
+
+    if (actor?.items?.size) {
+      const deletes = actor.items.map(this.getItemDeleteData).filter(truthiness);
+      if (deletes.length) {
+        await actor.deleteEmbeddedDocuments("Item", deletes);
+      }
+      const creates = actor.items.map(this.getItemCreateData).filter(truthiness);
+      if (creates.length) {
+        await actor.createEmbeddedDocuments("Item", creates.flat());
+      }
+      const updates = actor.items.map(this.getItemUpdateData).filter(truthiness);
+      if (updates.length) {
+        await actor.updateEmbeddedDocuments("Item", updates);
+      }
+    }
+
+    log("...finished migrating actor");
+  }
+
   static getActorUpdateData(actor) {
     if (actor.type === pf1ks.config.kingdomId) {
       const settlements = foundry.utils.duplicate(actor.system.settlements ?? []);

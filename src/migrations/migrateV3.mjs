@@ -25,7 +25,7 @@ export class MigrateV3 extends BaseMigrate {
     }
 
     log(`migrating actor '${actor?.name}'`);
-    const improvementItems = actor.itemTypes[`${pf1ks.config.moduleId}.improvement`];
+    const improvementItems = actor.itemTypes[pf1ks.config.improvementId];
 
     let content = `<h2>${game.i18n.localize("PF1KS.TerrainLabel")}</h2><ul>`;
 
@@ -67,4 +67,8 @@ export class MigrateV3 extends BaseMigrate {
   }
 
   static getItemUpdateData(item) {}
+
+  static getItemCreateData(item) {}
+
+  static getItemDeleteData(item) {}
 }

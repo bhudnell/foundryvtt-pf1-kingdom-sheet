@@ -3,6 +3,7 @@ import { log, registerSetting } from "../util/utils.mjs";
 import { MigrateV1 as v1 } from "./migrateV1.mjs";
 import { MigrateV2 as v2 } from "./migrateV2.mjs";
 import { MigrateV3 as v3 } from "./migrateV3.mjs";
+import { MigrateV4 as v4 } from "./migrateV4.mjs";
 
 class Settings {
   static get #migrationVersionKey() {
@@ -32,6 +33,7 @@ const migrations = [
   { label: "building/settlement updates", migrate: () => v1.migrateWorld() }, // v3.0
   { label: "settlement actor breakout", migrate: () => v2.migrateWorld() }, // v4.0
   { label: "improvement items -> hex grid scenes", migrate: () => v3.migrateWorld() }, // v5.0
+  { label: "removal of improvement items", migrate: () => v4.migrateWorld() }, // v6.0
 ];
 
 async function migrateWorld() {
