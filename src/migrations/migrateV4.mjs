@@ -20,17 +20,7 @@ export class MigrateV4 extends BaseMigrate {
     log("...finished migrating actor");
   }
 
-  static getItemUpdateData(item) {
-    if (!pf1ks.config.moduleItemTypes.includes(item.type) || foundry.utils.isEmpty(item.system?._pending)) {
-      return;
-    }
-
-    const { _pending, ...system } = item.toObject().system;
-    return {
-      _id: item.id,
-      system: new foundry.data.operators.ForcedReplacement(system),
-    };
-  }
+  static getItemUpdateData(item) {}
 
   static getItemCreateData(item) {}
 

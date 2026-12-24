@@ -37,10 +37,7 @@ export class BaseMigrate {
     }
     const updates = game.items?.map(this.getItemUpdateData).filter(truthiness);
     if (updates.length) {
-      await Item.updateDocuments(updates, {
-        pf1: { action: "migration" },
-        render: false,
-      });
+      await Item.updateDocuments(updates);
     }
 
     log("...finished migrating game items");
@@ -69,7 +66,7 @@ export class BaseMigrate {
         }
         const updates = items.map(this.getItemUpdateData).filter(truthiness);
         if (updates.length) {
-          await Item.updateDocuments(updates, { pack: pack.collection, pf1: { action: "migration" }, render: false });
+          await Item.updateDocuments(updates, { pack: pack.collection });
         }
       } catch (e) {
         // Do nothing, its fine

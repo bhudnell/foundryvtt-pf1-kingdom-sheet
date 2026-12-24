@@ -22,15 +22,6 @@ export class ItemBaseModel extends pf1.models.item.abstract.BaseItemModel {
       contextNotes: new fields.TypedObjectField(new fields.EmbeddedDataField(pf1.models.components.ContextNote), {
         required: false,
       }),
-      /**
-       * Tracker for pending fragile migrations.
-       *
-       * Data is lost if these are not committed before alteration.
-       */
-      _pending: new fields.ObjectField({
-        required: false,
-        initial: undefined,
-      }),
     };
 
     return schema;

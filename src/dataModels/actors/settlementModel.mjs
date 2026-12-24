@@ -297,7 +297,7 @@ export class SettlementModel extends pf1.models.actor.abstract.BaseActorModel {
 
   _finalizeData() {
     if (!this.parent.isToken && !syncManager.active) {
-      syncManager.run(this, () => {
+      syncManager.run(this.parent, () => {
         this._syncKingdom();
       });
     }
