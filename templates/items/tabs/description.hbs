@@ -1,0 +1,65 @@
+<section
+  class="tab description identified {{@root.tabs.primary.description.cssClass}}"
+  data-group="{{@root.tabs.primary.description.group}}"
+  data-tab="{{@root.tabs.primary.description.id}}"
+>
+  <div class="description-sections">
+    <div class="unidentified-description">
+      <h3 class="form-header flexrow">
+        <span>{{localize "PF1.Unidentified.Description"}}</span>
+        <div class="icons"></div>
+        <div class="controls">
+          <a
+            class="html-editor control {{#unless @root.editable}}disabled{{/unless}}"
+            data-action="editText"
+            data-path="system.description.superficial"
+            data-tooltip="PF1.Edit.Verb"
+            data-title="PF1.Unidentified.Description"
+          ><i class="fa-solid fa-edit fa-fw" inert></i></a>
+        </div>
+      </h3>
+
+      {{{@root.descriptionHTML.superficial}}}
+    </div>
+
+    <div class="identified-description">
+      <h3 class="form-header flexrow">
+        <span>{{localize "PF1.Identified.Description"}}</span>
+        <div class="icons"></div>
+        <div class="controls">
+          <a
+            class="html-editor control {{#unless @root.editable}}disabled{{/unless}}"
+            data-action="editText"
+            data-path="system.description.value"
+            data-tooltip="PF1.Edit.Verb"
+            data-title="PF1.Identified.Description"
+          ><i class="fa-solid fa-edit fa-fw" inert></i></a>
+        </div>
+      </h3>
+
+      {{{@root.descriptionHTML.identified}}}
+    </div>
+  </div>
+
+  <fieldset class="instructions{{#unless descriptionHTML.instructions}} placeholder{{/unless}}">
+    <legend><i class="icon fa-solid fa-circle-info fa-fw" inert></i> {{localize "PF1.Instructions.Label"}}</legend>
+
+    {{#if @root.descriptionHTML.instructions}}
+      <div class="instruction-content">
+        {{{@root.descriptionHTML.instructions}}}
+      </div>
+    {{else}}
+      <label class="placeholder">{{localize "PF1.Instructions.Empty"}}</label>
+    {{/if}}
+
+    <div class="controls">
+      <a
+        class="html-editor control {{#unless @root.editable}}disabled{{/unless}}"
+        data-action="editText"
+        data-path="system.description.instructions"
+        data-tooltip="PF1.Edit.Verb"
+        data-title="PF1.Instructions.Label"
+      ><i class="fa-solid fa-edit fa-fw" inert></i></a>
+    </div>
+  </fieldset>
+</section>
