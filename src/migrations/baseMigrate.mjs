@@ -37,7 +37,10 @@ export class BaseMigrate {
     }
     const updates = game.items?.map(this.getItemUpdateData).filter(truthiness);
     if (updates.length) {
-      await Item.updateDocuments(updates);
+      await Item.updateDocuments(updates, {
+        pf1: { action: "migration" },
+        render: false,
+      });
     }
 
     log("...finished migrating game items");
@@ -54,7 +57,7 @@ export class BaseMigrate {
           wasLocked = true;
         }
 
-        const items = await pack.getDocuments();
+        const items = await pack.getDocuments({ type__in: pf1ks.config.moduleItemTypes });
 
         const deletes = items.map(this.getItemDeleteData).filter(truthiness);
         if (deletes.length) {
@@ -66,7 +69,7 @@ export class BaseMigrate {
         }
         const updates = items.map(this.getItemUpdateData).filter(truthiness);
         if (updates.length) {
-          await Item.updateDocuments(updates, { pack: pack.collection });
+          await Item.updateDocuments(updates, { pack: pack.collection, pf1: { action: "migration" }, render: false });
         }
       } catch (e) {
         // Do nothing, its fine

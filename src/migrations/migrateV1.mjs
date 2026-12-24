@@ -42,7 +42,10 @@ export class MigrateV1 extends BaseMigrate {
       }
       const updates = actor.items.map(this.getItemUpdateData).filter(truthiness);
       if (updates.length) {
-        await actor.updateEmbeddedDocuments("Item", updates);
+        await actor.updateEmbeddedDocuments("Item", updates, {
+          pf1: { action: "migration" },
+          render: false,
+        });
       }
     }
 
