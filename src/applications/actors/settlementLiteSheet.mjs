@@ -90,7 +90,7 @@ export class SettlementLiteSheet extends pf1.applications.actor.abstract.ActorSh
 
       actor,
       system,
-      fields: actor.system.schema.fields,
+      fields: system.schema.fields,
 
       limited: this.limited,
       cssClass: isOwner ? "editable" : "locked",
@@ -144,7 +144,7 @@ export class SettlementLiteSheet extends pf1.applications.actor.abstract.ActorSh
       .map(this._cloneSection)
       .sort((a, b) => a.sort - b.sort);
 
-    for (const i of this.actor.itemTypes[pf1ks.config.featureId]) {
+    for (const i of context.actor.itemTypes[pf1ks.config.featureId]) {
       const section = context.features.find((section) => this._applySectionFilter(i, section));
       if (section) {
         section.items.push(i);
@@ -174,8 +174,8 @@ export class SettlementLiteSheet extends pf1.applications.actor.abstract.ActorSh
   async _prepareNotes(context) {
     const enrichOptions = {
       secrets: context.isOwner,
-      rollData: this.actor.getRollData(),
-      relativeTo: this.actor,
+      rollData: context.actor.getRollData(),
+      relativeTo: context.actor,
       evaluate: false,
     };
 

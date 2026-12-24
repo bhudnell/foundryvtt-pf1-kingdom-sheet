@@ -96,7 +96,7 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
 
       actor,
       system,
-      fields: actor.system.schema.fields,
+      fields: system.schema.fields,
 
       limited: this.limited,
       cssClass: isOwner ? "editable" : "locked",
@@ -147,13 +147,13 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
       .map(this._cloneSection)
       .sort((a, b) => a.sort - b.sort);
 
-    for (const i of this.actor.itemTypes[pf1ks.config.tacticId]) {
+    for (const i of context.actor.itemTypes[pf1ks.config.tacticId]) {
       const section = context.features.find((section) => this._applySectionFilter(i, section));
       if (section) {
         section.items.push(i);
       }
     }
-    for (const i of this.actor.itemTypes[pf1ks.config.specialId]) {
+    for (const i of context.actor.itemTypes[pf1ks.config.specialId]) {
       const section = context.features.find((section) => this._applySectionFilter(i, section));
       if (section) {
         section.items.push(i);
@@ -169,7 +169,7 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
       .map(this._cloneSection)
       .sort((a, b) => a.sort - b.sort);
 
-    for (const i of this.actor.itemTypes[pf1ks.config.boonId]) {
+    for (const i of context.actor.itemTypes[pf1ks.config.boonId]) {
       const section = context.boons.find((section) => this._applySectionFilter(i, section));
       if (section) {
         section.items.push(i);
@@ -185,10 +185,27 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
       .map((cond) => ({
         id: cond.id,
         img: cond.texture,
-        active: this.actor.statuses.has(cond.id),
+        active: context.actor.statuses.has(cond.id),
         label: cond.name,
         compendium: cond.journal,
       }));
+  }
+
+  async _prepareNotes(context) {
+    const enrichOptions = {
+      secrets: context.isOwner,
+      rollData: context.actor.getRollData(),
+      relativeTo: context.actor,
+      evaluate: false,
+    };
+
+    const notes = context.system.notes.value;
+    if (notes) {
+      context.notesHTML = await CONFIG.ux.TextEditor.enrichHTML(notes, enrichOptions);
+    } else {
+      const noDesc = "<p class='placeholder'>" + game.i18n.localize("PF1.NoNotes") + "</p>";
+      context.notesHTML = noDesc;
+    }
   }
 
   /**

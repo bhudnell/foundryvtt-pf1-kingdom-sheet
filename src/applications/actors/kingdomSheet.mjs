@@ -131,7 +131,7 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
 
       actor,
       system,
-      fields: actor.system.schema.fields,
+      fields: system.schema.fields,
 
       limited: this.limited,
       cssClass: isOwner ? "editable" : "locked",
@@ -314,7 +314,7 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
     const specialTerrainItems = new Map();
 
     for (const scene of game.scenes.filter((scene) => HexStore.isKingdomScene(scene))) {
-      const hexes = HexStore.getKingdomHexes(this.actor.id, scene);
+      const hexes = HexStore.getKingdomHexes(context.actor.id, scene);
 
       const sceneItem = {
         name: scene.name,
@@ -404,13 +404,13 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
       .map(this._cloneSection)
       .sort((a, b) => a.sort - b.sort);
 
-    for (const i of this.actor.itemTypes[pf1ks.config.kingdomEventId]) {
+    for (const i of context.actor.itemTypes[pf1ks.config.kingdomEventId]) {
       const section = context.events.find((section) => this._applySectionFilter(i, section));
       if (section) {
         section.items.push(i);
       }
     }
-    for (const i of this.actor.system.settlementProxies.flatMap(
+    for (const i of context.actor.system.settlementProxies.flatMap(
       (proxy) => proxy.actor.itemTypes[pf1ks.config.settlementEventId]
     )) {
       i.settlementName = i.parent.name;
@@ -435,9 +435,9 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
 
   async _prepareNotes(context) {
     const enrichOptions = {
-      secrets: this.actor.isOwner,
-      rollData: this.actor.rollData,
-      relativeTo: this.actor,
+      secrets: context.isOwner,
+      rollData: context.actor.getRollData(),
+      relativeTo: context.actor,
       evaluate: false,
     };
 

@@ -168,7 +168,7 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
 
       actor,
       system,
-      fields: actor.system.schema.fields,
+      fields: system.schema.fields,
 
       limited: this.limited,
       cssClass: isOwner ? "editable" : "locked",
@@ -233,7 +233,7 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
         y: Math.floor(i / GRID_ROWS),
       }));
 
-      const [buildings, lotlessBuildings] = this.actor.itemTypes[pf1ks.config.buildingId].reduce(
+      const [buildings, lotlessBuildings] = context.actor.itemTypes[pf1ks.config.buildingId].reduce(
         (arr, building) => {
           if (building.system.districtId !== district.id) {
             return arr;
@@ -273,7 +273,7 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
     });
 
     // unassigned buildings
-    context.unassignedBuildings = this.actor.itemTypes[pf1ks.config.buildingId]
+    context.unassignedBuildings = context.actor.itemTypes[pf1ks.config.buildingId]
       .filter((building) => !building.isAssigned)
       .map((building) => ({
         id: building.id,
@@ -287,7 +287,7 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
       .map(this._cloneSection)
       .sort((a, b) => a.sort - b.sort);
 
-    for (const i of this.actor.itemTypes[pf1ks.config.featureId]) {
+    for (const i of context.actor.itemTypes[pf1ks.config.featureId]) {
       const section = context.features.find((section) => this._applySectionFilter(i, section));
       if (section) {
         section.items.push(i);
@@ -316,7 +316,7 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
       .map(this._cloneSection)
       .sort((a, b) => a.sort - b.sort);
 
-    for (const i of this.actor.itemTypes[pf1ks.config.settlementEventId]) {
+    for (const i of context.actor.itemTypes[pf1ks.config.settlementEventId]) {
       const section = context.events.find((section) => this._applySectionFilter(i, section));
       if (section) {
         section.items.push(i);
@@ -328,9 +328,9 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
 
   async _prepareNotes(context) {
     const enrichOptions = {
-      secrets: this.actor.isOwner,
-      rollData: this.actor.rollData,
-      relativeTo: this.actor,
+      secrets: context.isOwner,
+      rollData: context.actor.getRollData(),
+      relativeTo: context.actor,
       evaluate: false,
     };
 
