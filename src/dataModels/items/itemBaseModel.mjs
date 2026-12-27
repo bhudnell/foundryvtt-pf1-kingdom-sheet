@@ -86,4 +86,8 @@ export class ItemBaseModel extends pf1.models.item.abstract.BaseItemModel {
   // _finalizeData() {
   //   super._finalizeData();
   // }
+
+  getLabels(labels, options) {
+    labels.itemType = game.i18n.localize(CONFIG.Item.typeLabels[this.parent.type]);
+  }
 }

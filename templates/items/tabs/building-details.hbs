@@ -1,0 +1,57 @@
+<section class="tab details {{tabs.primary.details.cssClass}}" data-group="primary" data-tab="details">
+  <div class="form-group">
+    <label>{{localize "PF1KS.DistrictLabel"}}</label>
+    <div class="form-fields">
+      <select name="system.districtId">
+        {{selectOptions districtIdOptions selected=system.districtId}}
+      </select>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>{{localize "PF1KS.BuildingType"}}</label>
+    <div class="form-fields">
+      <select name="system.type">
+        {{selectOptions buildingTypeOptions selected=system.type}}
+      </select>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>{{localize "PF1KS.LotSize"}}</label>
+    <div class="form-fields">
+      {{#if isCustom}}
+        {{numberInput system.lotSize name="system.customLotSize" step=1 min=0}}
+      {{else}}
+        <span>{{system.lotSize}}</span>
+      {{/if}}
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>{{localize "PF1KS.Cost"}}</label>
+    <div class="form-fields">
+      {{#if isCustom}}
+        {{numberInput system.cost name="system.customCost" step=1 min=0}}
+      {{else}}
+        <span>{{system.cost}}</span>
+      {{/if}}
+    </div>
+  </div>
+
+  <h3 class="form-header">{{localize "PF1KS.Placement"}}</h3>
+  <div class="form-group">
+    <div class="form-fields">
+      <label>{{localize "PF1KS.Width"}}</label>
+      <div class="form-fields">
+        {{numberInput system.width name="system.width" step=1 min=1 max=6}}
+      </div>
+    </div>
+    <div class="form-fields">
+      <label>{{localize "PF1KS.Height"}}</label>
+      <div class="form-fields">
+        {{numberInput system.height name="system.height" step=1 min=1 max=6}}
+      </div>
+    </div>
+  </div>
+</section>

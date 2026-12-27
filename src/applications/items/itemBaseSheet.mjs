@@ -97,7 +97,7 @@ export class ItemBaseSheet extends pf1.applications.item.abstract.ItemSheetPF {
       system,
       fields: system.schema.fields,
 
-      labels: item.getLabels(), // TODO override for my items. Need item type, subtype, etc
+      labels: item.getLabels(),
       moduleId: pf1ks.config.moduleId,
 
       tabs: {},
@@ -149,8 +149,6 @@ export class ItemBaseSheet extends pf1.applications.item.abstract.ItemSheetPF {
   }
 
   _prepareSidebar(context, options) {
-    context.itemType = game.i18n.localize(CONFIG.Item.typeLabels[context.item.type]);
-
     this._addSidebarFields(context);
   }
 
@@ -193,9 +191,7 @@ export class ItemBaseSheet extends pf1.applications.item.abstract.ItemSheetPF {
     await Promise.all([pIdentDesc, pSupDesc, pInstrDesc]);
   }
 
-  _prepareDetails(context, options) {
-    // TODO individual item sheets
-  }
+  _prepareDetails(context, options) {}
 
   _prepareChanges(context, options) {
     // Prepare stuff for changes

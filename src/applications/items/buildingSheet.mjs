@@ -1,4 +1,5 @@
-import { buildingId } from "../../config/config.mjs";
+import { buildingId, moduleId } from "../../config/config.mjs";
+
 import { ItemBaseSheet } from "./itemBaseSheet.mjs";
 
 export class BuildingSheet extends ItemBaseSheet {
@@ -7,31 +8,37 @@ export class BuildingSheet extends ItemBaseSheet {
     makeDefault: true,
   };
 
-  async getData(options = {}) {
-    const itemData = this.item.system;
-    const context = await super.getData(options);
+  static DEFAULT_OPTIONS = {
+    window: {
+      icon: "pf-icon pf-spear-head", // TODO change
+    },
+  };
 
+  static PARTS = {
+    ...super.PARTS,
+    header: {
+      ...super.PARTS.header,
+      templates: [...super.PARTS.header.templates, `modules/${moduleId}/templates/items/headers/building-header.hbs`],
+    },
+    sidebar: {
+      template: `modules/${moduleId}/templates/items/sidebar/building-sidebar.hbs`,
+    },
+    details: {
+      template: `modules/${moduleId}/templates/items/tabs/building-details.hbs`,
+      scrollable: [""],
+    },
+  };
+
+  _prepareDetails(context, options) {
     // districtId
     const districtIdOptions = { "": "" };
-    this.item.parent?.system.districts.forEach((district) => (districtIdOptions[district.id] = district.name));
+    context.item.parent?.system.districts.forEach((district) => (districtIdOptions[district.id] = district.name));
     context.districtIdOptions = districtIdOptions;
 
     // buildingType
     context.buildingTypeOptions = Object.fromEntries(
       Object.entries(pf1ks.config.buildingTypes).map(([key, value]) => [key, value.name])
     );
-    context.isCustom = itemData.type === "custom";
-
-    // sidebar info
-    context.subType = pf1ks.config.buildingTypes[itemData.type]?.name ?? "";
-    context.states = [
-      {
-        field: "system.damaged",
-        value: itemData.damaged,
-        label: game.i18n.localize("PF1KS.Damaged"),
-      },
-    ];
-
-    return context;
+    context.isCustom = context.system.type === "custom";
   }
 }

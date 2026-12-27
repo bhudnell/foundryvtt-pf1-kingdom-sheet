@@ -184,6 +184,7 @@
     "LotSize": "Number of lots",
     "Cost": "Cost (BP)",
     "Damaged": "Damaged",
+    "Placement": "Placement",
     "Width": "Width",
     "Height": "Height",
     "Building": {
@@ -549,53 +550,53 @@
       "Item": {
         "pf1-kingdom-sheet": {
           "boon": {
-            "Single": "Boon",
-            "Plural": "Boons"
+            "one": "Boon",
+            "many": "Boons"
           },
           "special": {
-            "Single": "Special Ability",
-            "Plural": "Special Abilities"
+            "one": "Special Ability",
+            "many": "Special Abilities"
           },
           "tactic": {
-            "Single": "Tactic",
-            "Plural": "Tactics"
+            "one": "Tactic",
+            "many": "Tactics"
           },
           "building": {
-            "Single": "Building",
-            "Plural": "Buildings"
+            "one": "Building",
+            "many": "Buildings"
           },
           "event": {
             "active": {
-              "Single": "Active Kingdom Event",
-              "Plural": "Active"
+              "one": "Active Kingdom Event",
+              "many": "Active"
             },
             "misc": {
-              "Single": "Miscellaneous Kingdom Event",
-              "Plural": "Miscellaneous"
+              "one": "Miscellaneous Kingdom Event",
+              "many": "Miscellaneous"
             }
           },
           "settlementEvent": {
             "active": {
-              "Single": "Active Settlement Event",
-              "Plural": "Active"
+              "one": "Active Settlement Event",
+              "many": "Active"
             },
             "misc": {
-              "Single": "Miscellaneous Settlement Event",
-              "Plural": "Miscellaneous"
+              "one": "Miscellaneous Settlement Event",
+              "many": "Miscellaneous"
             }
           },
           "feature": {
             "quality": {
-              "Single": "Quality",
-              "Plural": "Qualities"
+              "one": "Quality",
+              "many": "Qualities"
             },
             "disadvantage": {
-              "Single": "Disadvantage",
-              "Plural": "Disadvantages"
+              "one": "Disadvantage",
+              "many": "Disadvantages"
             },
             "misc": {
-              "Single": "Miscellaneous Feature",
-              "Plural": "Miscellaneous"
+              "one": "Miscellaneous Feature",
+              "many": "Miscellaneous"
             }
           }
         }
