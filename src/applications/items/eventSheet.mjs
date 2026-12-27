@@ -36,8 +36,6 @@ export class EventSheet extends ItemBaseSheet {
   _prepareDetails(context, options) {
     // subType
     context.subTypeOptions = pf1ks.config.eventSubTypes;
-
-    return context;
   }
 
   _addSidebarFields(context) {
