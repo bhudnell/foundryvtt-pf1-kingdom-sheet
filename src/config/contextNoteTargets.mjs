@@ -83,7 +83,7 @@ export const contextNoteCategories = {
     filters: { item: { include: [...settlementItemTypes, ...settlementLiteItemTypes] } },
   },
   [`${changePrefix}_misc`]: {
-    label: "PF1.Misc",
+    label: "PF1.Misc.Label",
     filters: {
       item: { include: [...kingdomItemTypes, ...settlementItemTypes, ...armyItemTypes] },
       actor: { exclude: [settlementLiteId] },

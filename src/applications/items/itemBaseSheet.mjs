@@ -12,6 +12,7 @@ export class ItemBaseSheet extends pf1.applications.item.abstract.ItemSheetPF {
     },
     header: {
       template: `modules/${moduleId}/templates/items/headers/common-item-header.hbs`,
+      templates: [],
     },
     sidebar: {
       template: `modules/${moduleId}/templates/items/sidebar/basic-sidebar.hbs`,
@@ -24,6 +25,7 @@ export class ItemBaseSheet extends pf1.applications.item.abstract.ItemSheetPF {
     changes: {
       template: `modules/${moduleId}/templates/items/parts/item-changes.hbs`,
       scrollable: [""],
+      identified: true,
     },
   };
 
