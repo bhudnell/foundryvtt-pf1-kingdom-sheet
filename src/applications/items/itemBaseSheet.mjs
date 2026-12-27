@@ -24,11 +24,8 @@ export class ItemBaseSheet extends pf1.applications.item.abstract.ItemSheetPF {
       templates: [],
     },
     sidebar: {
-      template: `modules/${moduleId}/templates/items/sidebar/basic-sidebar.hbs`, // TODO override for real sidebars
-      templates: [
-        "systems/pf1/templates/items/parts/item-sidebar-inputs.hbs",
-        "systems/pf1/templates/items/parts/item-sidebar-tags.hbs", // TODO needed?
-      ],
+      template: `modules/${moduleId}/templates/items/sidebar/basic-sidebar.hbs`,
+      templates: ["systems/pf1/templates/items/parts/item-sidebar-inputs.hbs"],
     },
     description: {
       template: `modules/${moduleId}/templates/items/tabs/description.hbs`,
@@ -135,20 +132,14 @@ export class ItemBaseSheet extends pf1.applications.item.abstract.ItemSheetPF {
     return context;
   }
 
-  _prepareMain(context, options) {
-    // TODO what needed?
-  }
+  _prepareMain(context, options) {}
 
   _prepareHeader(context, options) {
-    // TODO this needed?
-    context.parts = {
-      header: `modules/${pf1ks.config.moduleId}/templates/items/headers/${context.item.type}-header.hbs`,
-    };
     context.itemType = context.item.type.split(".").pop();
-    // TODO individual sheets
   }
 
   _prepareSidebar(context, options) {
+    context.sidebarFields = [];
     this._addSidebarFields(context);
   }
 

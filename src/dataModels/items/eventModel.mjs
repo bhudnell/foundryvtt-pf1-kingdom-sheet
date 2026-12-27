@@ -22,5 +22,9 @@ export class EventModel extends ItemBaseModel {
     return schema;
   }
 
-  prepareDerivedData() {}
+  getLabels(labels, options) {
+    super.getLabels(labels, options);
+
+    labels.subType = pf1ks.config.eventSubTypes[this.subType];
+  }
 }
