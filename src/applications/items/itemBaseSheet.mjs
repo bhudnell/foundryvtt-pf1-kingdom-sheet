@@ -5,23 +5,13 @@ export class ItemBaseSheet extends pf1.applications.item.abstract.ItemSheetPF {
     classes: ["pf1ks"],
   };
 
-  /**
-   * @override
-   * @hidden
-   * @category Foundry API
-   */
   static PARTS = {
     main: {
       root: true,
       template: `modules/${moduleId}/templates/items/item-sheet.hbs`,
-      templates: [
-        "systems/pf1/templates/internal/header-notifications.hbs", // TODO needed?
-        "systems/pf1/templates/items/parts/item-name.hbs", // TODO needed?
-      ],
     },
     header: {
       template: `modules/${moduleId}/templates/items/headers/common-item-header.hbs`,
-      templates: [],
     },
     sidebar: {
       template: `modules/${moduleId}/templates/items/sidebar/basic-sidebar.hbs`,
@@ -29,21 +19,14 @@ export class ItemBaseSheet extends pf1.applications.item.abstract.ItemSheetPF {
     },
     description: {
       template: `modules/${moduleId}/templates/items/tabs/description.hbs`,
-      templates: [],
       scrollable: [".description-sections"],
     },
     changes: {
       template: `modules/${moduleId}/templates/items/parts/item-changes.hbs`,
-      templates: ["systems/pf1/templates/items/parts/item-change-tooltip.hbs"], // TODO needed?
       scrollable: [""],
-      identified: true,
     },
   };
 
-  /**
-   * @override
-   * @hidden
-   */
   static TABS = {
     primary: {
       tabs: [
@@ -54,7 +37,7 @@ export class ItemBaseSheet extends pf1.applications.item.abstract.ItemSheetPF {
     },
   };
 
-  showDetails = true; // TODO set to false for items that dont have details
+  showDetails = true;
 
   _getTabsConfig(group) {
     const config = super._getTabsConfig(group);

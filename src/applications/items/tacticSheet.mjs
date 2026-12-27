@@ -1,4 +1,5 @@
-import { tacticId } from "../../config/config.mjs";
+import { moduleId, tacticId } from "../../config/config.mjs";
+
 import { ItemBaseSheet } from "./itemBaseSheet.mjs";
 
 export class TacticSheet extends ItemBaseSheet {
@@ -7,19 +8,19 @@ export class TacticSheet extends ItemBaseSheet {
     makeDefault: true,
   };
 
-  async getData(options = {}) {
-    const itemData = this.item.system;
-    const context = await super.getData(options);
+  static DEFAULT_OPTIONS = {
+    window: {
+      icon: "pf-icon pf-spear-head", // TODO change
+    },
+  };
 
-    // sidebar info
-    context.states = [
-      {
-        field: "system.disabled",
-        value: itemData.disabled,
-        label: game.i18n.localize("PF1.Disabled"),
-      },
-    ];
+  static PARTS = {
+    ...super.PARTS,
+    header: {
+      ...super.PARTS.header,
+      templates: [...super.PARTS.header.templates, `modules/${moduleId}/templates/items/headers/tactic-header.hbs`],
+    },
+  };
 
-    return context;
-  }
+  showDetails = false;
 }
