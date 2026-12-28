@@ -22,59 +22,68 @@ export class ImprovementSelector extends pf1.applications.TraitSelector {
     { inplace: false }
   );
 
-  async _preparePartContext(partId) {
-    if (partId === "footer") {
-      if (!this.isEditable) {
-        return {};
-      } // No update button if not editable
-
-      return {
-        buttons: [
-          {
-            type: "submit",
-            label: "PF1KS.UpdateHex",
-            icon: "fa-regular fa-floppy-disk",
-          },
-        ],
-      };
-    }
-
-    const context = await super._preparePartContext(partId);
+  async _preparePartContext(partId, context, options) {
+    context = await super._preparePartContext(partId, context, options);
 
     if (context.choices) {
-      Object.keys(context.choices).forEach((choice) => {
+      context.choices.forEach((choice) => {
         const improvementContext = {
           ...this.options.hex,
           kingdom: this.options.kingdom,
         };
-
         // replace the hex's data with the current selection
         if (this.options.subject === "terrainImprovement") {
-          improvementContext.improvements = Array.from(this.attributes.standard);
+          improvementContext.improvements = Array.from(this._trait.standard);
         } else {
-          improvementContext.specialTerrain = Array.from(this.attributes.standard);
+          improvementContext.specialTerrain = Array.from(this._trait.standard);
         }
 
-        const { valid, failures } = validateImprovement(pf1ks.config[this.options.subject][choice], improvementContext);
-        context.choices[choice].invalid = !valid;
-        context.choices[choice].error = failures.join("; ");
+        const { valid, failures } = validateImprovement(
+          pf1ks.config[this.options.subject][choice.value],
+          improvementContext
+        );
+        choice.invalid = !valid;
+        choice.error = failures.join("; ");
       });
     }
 
     return context;
   }
 
+  _onChangeForm(formConfig, event) {
+    super._onChangeForm(formConfig, event);
+
+    if (event.target.type === "checkbox") {
+      this.render();
+    }
+  }
+
   // this is just a copy of the TraitSelector version but updateData is fixed
   static async _updateDocument(event, form, formData) {
-    delete this.document.apps[this.appId];
-    const { standard, custom } = this.attributes;
+    let { choices, custom } = foundry.utils.expandObject(formData.object);
+
+    choices = Object.values(choices ?? {}).filter((c) => c?.length);
+
+    this._trait.standard = new Set(choices);
+
+    const newData = this._trait.standard.union(this._trait.custom);
+
+    // Check if this would actually change anything
+    // Arrays are not diffed, so this can not be left to Foundry
+    const oldData = foundry.utils.getProperty(this.document._source, this.path);
+    if (new Set(oldData).equals(newData)) {
+      return;
+    }
+
     const updateData = {
       [this.options.hexPath]: {
         ...this.options.hex,
-        [this.options.target]: [...standard.union(custom)],
+        [this.options.target]: [...newData],
       },
     };
-    this.document.update(updateData);
-    this.close({ force: true });
+
+    this._toggleDisabled(true);
+    await this.document.update(updateData);
+    this._toggleDisabled(false);
   }
 }

@@ -650,7 +650,7 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
 
     const confirm = await foundry.applications.api.DialogV2.confirm({
       window: { title, icon: "fa-solid fa-trash" },
-      classes: ["pf1-v2", "delete-item", "pf1ks"],
+      classes: ["pf1", "delete-item", "pf1ks"],
       content,
       rejectClose: false,
       modal: true, // Require dialog to be resolved

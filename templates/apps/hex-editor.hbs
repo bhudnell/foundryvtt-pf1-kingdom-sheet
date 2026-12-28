@@ -1,4 +1,4 @@
-<section class="form-body {{ cssClass }}" data-tooltip-class="pf1-v2">
+<section class="form-body {{ cssClass }}" data-tooltip-class="pf1">
   <h1>
     <input type="text" name="name" value="{{ hex.name }}" />
   </h1>
@@ -40,8 +40,8 @@
           {{/each}}
         </ul>
         <a
-          class="button improvement-selector"
-          data-title="PF1KS.ImprovementSelector"
+          data-action="editImprovements"
+          data-title="PF1KS.Improvements"
           data-options="terrainImprovement"
           data-for="improvements"
         >
@@ -60,8 +60,8 @@
         {{/each}}
       </ul>
       <a
-        class="button improvement-selector"
-        data-title="PF1KS.ImprovementSelector"
+        data-action="editImprovements"
+        data-title="PF1KS.SpecialTerrain"
         data-options="specialTerrain"
         data-for="specialTerrain"
       >

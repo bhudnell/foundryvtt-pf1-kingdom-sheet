@@ -15,8 +15,10 @@ export class HexEditor extends HandlebarsApplicationMixin(DocumentSheetV2) {
       submitOnClose: true,
       closeOnSubmit: false,
     },
-    classes: ["pf1ks", "hex-editor", "pf1-v2", "standard-form"],
+    classes: ["pf1", "pf1ks", "hex-editor"],
     window: {
+      contentClasses: ["standard-form"],
+      icon: "fa-solid fa-list-check", // TODO change icon
       minimizable: false,
       resizable: true,
     },
@@ -26,11 +28,15 @@ export class HexEditor extends HandlebarsApplicationMixin(DocumentSheetV2) {
     sheetConfig: false,
     editPermission: CONST.USER_ROLES.NONE,
     viewPermission: CONST.USER_ROLES.NONE,
+    actions: {
+      editImprovements: this._editImprovements,
+    },
   };
 
   static PARTS = {
     form: {
       template: `modules/${moduleId}/templates/apps/hex-editor.hbs`,
+      root: true,
     },
   };
 
@@ -73,16 +79,6 @@ export class HexEditor extends HandlebarsApplicationMixin(DocumentSheetV2) {
     };
   }
 
-  _onRender(context, options) {
-    super._onRender(context, options);
-
-    this.element.querySelectorAll(".improvement-selector").forEach((el) => {
-      el.addEventListener("click", (e) => this._onImprovementSelector(e));
-    });
-
-    this.element.reportValidity();
-  }
-
   static async wait(options) {
     const old = Object.values(foundry.applications.instances).find(
       (app) => app instanceof this && app.hex === options.hex
@@ -117,35 +113,30 @@ export class HexEditor extends HandlebarsApplicationMixin(DocumentSheetV2) {
     gm.query(`${pf1ks.config.moduleId}.updateHex`, { sceneId: canvas.scene.id, hex: this.hex, updateData });
   }
 
-  _onImprovementSelector(event) {
+  static _editImprovements(event, targetElem) {
     event.preventDefault();
-    const a = event.currentTarget;
-    const label = a.parentElement.parentElement.querySelector("label");
+
+    const { title, for: target, options: optionId } = targetElem.dataset;
 
     const options = {
-      name: `flags.${pf1ks.config.moduleId}.hexes.${this.hex.q},${this.hex.r}.${a.dataset.for}`,
-      title: label.innerText,
-      subject: a.dataset.options,
+      name: `flags.${pf1ks.config.moduleId}.hexes.${this.hex.q},${this.hex.r}.${target}`,
+      title: game.i18n.localize(title),
+      subject: optionId,
       hasCustom: false,
-      choices: Object.fromEntries(
-        Object.entries(pf1ks.config[a.dataset.options]).map(([key, value]) => [key, value.name])
-      ),
+      choices: Object.entries(pf1ks.config[optionId]).map(([k, v]) => ({ value: k, label: v.name })),
+
       document: this.scene,
       hexPath: `flags.${pf1ks.config.moduleId}.hexes.${this.hex.q},${this.hex.r}`,
-      target: a.dataset.for,
+      target: target,
       hex: this.hex,
       kingdom: game.actors.get(this.hex.kingdomId),
       sceneEditor: this,
     };
 
-    const app = Object.values(this.scene.apps).find(
+    let app = Object.values(this.scene.apps).find(
       (app) => app instanceof ImprovementSelector && app.options.name === options.name
     );
-    if (app) {
-      app.render(true);
-      app.bringToFront();
-    } else {
-      new ImprovementSelector(options).render({ force: true });
-    }
+    app ??= new ImprovementSelector(options);
+    app.render({ force: true, focus: true });
   }
 }

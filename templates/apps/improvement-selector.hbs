@@ -1,13 +1,20 @@
-<section class="form-body {{ cssClass }}" data-tooltip-class="pf1-v2">
+<section class="form-body {{ cssClass }}" data-tooltip-class="pf1">
   {{#unless hideSearch}}
-    <input type="search" name="search" value="{{ search }}" placeholder="{{localize 'PF1.SearchFilterPlaceholder'}}" />
+    <input type="search" name="search" value="{{search}}" placeholder='{{localize "PF1.Filter.Placeholder"}}' autofocus>
   {{/unless}}
+
   <ol class="trait-list">
     {{#each choices}}
-      <li data-choice="{{@key}}" data-tooltip="{{ error }}">
+      <li data-choice="{{value}}" data-tooltip="{{ error }}">
         <label class="checkbox">
-          <input type="checkbox" name="choices.{{@key}}" data-dtype="Boolean" {{checked chosen}} {{disabled invalid}} />
-          {{label}}
+          <input
+            type="checkbox"
+            name="choices.{{@index}}"
+            value="{{value}}"
+            {{checked selected}}
+            {{disabled invalid}}
+          />
+          <span class="name">{{label}}</span>
         </label>
       </li>
     {{/each}}

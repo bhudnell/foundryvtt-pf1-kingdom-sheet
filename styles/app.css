@@ -1,25 +1,25 @@
 .application.sheet.pf1ks {
   &.hex-editor {
-    .tag-list {
-      display: flex;
-      row-gap: 1px;
-      column-gap: 2px;
-      flex-wrap: wrap;
-
-      list-style: none;
+    h1 {
       margin: 0;
-      padding: 0;
+      font-family: inherit;
+      font-weight: 400;
+      line-height: 1.5em;
+    }
+
+    .tag-list {
       text-align: right;
       justify-content: end;
       align-items: center;
     }
 
     .tag {
-      padding: 0 3px;
-      font-size: var(--font-size-12);
-      border: 1px solid #999;
-      border-radius: 3px;
-      margin-bottom: 0.25rem;
+      margin-bottom: 0.125rem;
+    }
+
+    a {
+      flex: 0;
+      margin-left: 0.25rem;
     }
   }
 

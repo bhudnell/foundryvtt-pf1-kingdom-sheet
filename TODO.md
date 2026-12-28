@@ -1,42 +1,23 @@
-## For this release
+# For this release
+
+## Misc
 
 - convert leadership into items like system did for skills
+- make hexData a data model
 - create a generic actor-sheet hbs template if theyre all the same
 - create a base ActorSheet type?
 - create a base ActorModel type?
 
-# For future releases
-
-## Misc
-
 - add a note and gmNotes section to each hex
-- make hexData a data model
 - profession soldier and merchant keys should be configurable
-- make it so leadership related bonuses are configurable
 - add fame/infamy as context note target
 - add "all kingdom stats" to buff and context note targets
 - make it so treasury (and others?) accepts relative changes (+23 or -5)
-
-- clean up compendium extraction (especially journals)
-- add `description.unidentified` to itemBaseModel and break description out like system items
-- Print control DC on economy/loyalty/stability checks
-- other optional rules: https://aonprd.com/Rules.aspx?ID=1547
-  - abandoned buildings
-  - deities and holy sites
-  - special edicts
-- read through items and see if any rolls can be automated (ie economic boom)
 
 ## Change editor dialog
 
 - maybe I can clean this up to hide unused fields
   - type
-
-## Building grid logic
-
-- toggle for "can overlap" so things like cistern or magical streetlamps can be shown
-  - optional list to limit to certain building types
-  - must be able to handle lotless and lotted buildings
-- follows building limits (ie must be next to X, cannot be next to Y, limit Z per settlement/district)
 
 ## Kingdom Log
 
@@ -57,6 +38,26 @@
   - options
 - dropping a building with a discount adds the discount to the discount list
 - dropping a building that can claim a discount does and updates the discount
+
+# For future releases
+
+## Misc
+
+- clean up compendium extraction (especially journals)
+- add `description.unidentified` to itemBaseModel and break description out like system items
+- Print control DC on economy/loyalty/stability checks
+- other optional rules: https://aonprd.com/Rules.aspx?ID=1547
+  - abandoned buildings
+  - deities and holy sites
+  - special edicts
+- read through items and see if any rolls can be automated (ie economic boom)
+
+## Building grid logic
+
+- toggle for "can overlap" so things like cistern or magical streetlamps can be shown
+  - optional list to limit to certain building types
+  - must be able to handle lotless and lotted buildings
+- follows building limits (ie must be next to X, cannot be next to Y, limit Z per settlement/district)
 
 # Automations
 

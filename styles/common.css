@@ -103,7 +103,8 @@
 }
 
 .application.sheet.pf1ks input[type="number"] {
-  text-align: center;
+  /* TODO we dont want center aligned for items, maybe for actors? TBD */
+  /* text-align: center; */
 }
 
 .application.sheet.pf1ks .info-box .value > input[type="checkbox"] {
@@ -113,7 +114,8 @@
 }
 
 .application.sheet.pf1ks .info-box select {
-  flex: 1;
+  /* TODO flex 1 makes select drop downs in kingdom sheet looks weird. might need to tighten these rules if someone needs it */
+  /* flex: 1; */
   text-align: -webkit-center;
   border: unset;
 }

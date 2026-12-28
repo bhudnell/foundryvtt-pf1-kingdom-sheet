@@ -12,7 +12,7 @@ import {
 export const sheetSections = {
   armyFeature: {
     tactic: {
-      label: `PF1.Subtypes.Item.${tacticId}.Plural`,
+      label: `PF1.Subtypes.Item.${tacticId}.many`,
       filters: [{ type: tacticId }],
       interface: {
         disable: true,
@@ -21,7 +21,7 @@ export const sheetSections = {
       create: { type: tacticId },
     },
     special: {
-      label: `PF1.Subtypes.Item.${specialId}.Plural`,
+      label: `PF1.Subtypes.Item.${specialId}.many`,
       filters: [{ type: specialId }],
       interface: {},
       browse: { category: "special" },
@@ -30,7 +30,7 @@ export const sheetSections = {
   },
   armyCommander: {
     boon: {
-      label: `PF1.Subtypes.Item.${boonId}.Plural`,
+      label: `PF1.Subtypes.Item.${boonId}.many`,
       filters: [{ type: boonId }],
       interface: {},
       browse: { category: "boons" },
@@ -39,14 +39,14 @@ export const sheetSections = {
   },
   kingdomEvent: {
     active: {
-      label: `PF1.Subtypes.Item.${kingdomEventId}.active.Plural`,
+      label: `PF1.Subtypes.Item.${kingdomEventId}.active.many`,
       filters: [{ type: kingdomEventId, subTypes: ["active"] }],
       interface: {},
       browse: { category: "kingdomEvents", eventType: ["active"] },
       create: { type: kingdomEventId, system: { subType: "active" } },
     },
     misc: {
-      label: `PF1.Subtypes.Item.${kingdomEventId}.misc.Plural`,
+      label: `PF1.Subtypes.Item.${kingdomEventId}.misc.many`,
       filters: [{ type: kingdomEventId, subTypes: ["misc"] }],
       interface: {},
       browse: { category: "kingdomEvents", eventType: ["misc"] },
@@ -60,7 +60,7 @@ export const sheetSections = {
   },
   kingdomArmy: {
     army: {
-      label: `PF1.Subtypes.Item.${armyId}.Plural`,
+      label: `PF1.Subtypes.Item.${armyId}.many`,
       filters: [{ type: armyId }],
       interface: {},
       create: { type: armyId },
@@ -68,7 +68,7 @@ export const sheetSections = {
   },
   settlementBuilding: {
     building: {
-      label: `PF1.Subtypes.Item.${buildingId}.Plural`,
+      label: `PF1.Subtypes.Item.${buildingId}.many`,
       filters: [{ type: buildingId }],
       interface: {},
       browse: { category: "buildings" },
@@ -77,21 +77,21 @@ export const sheetSections = {
   },
   settlementFeature: {
     quality: {
-      label: `PF1.Subtypes.Item.${featureId}.quality.Plural`,
+      label: `PF1.Subtypes.Item.${featureId}.quality.many`,
       filters: [{ type: featureId, subTypes: ["quality"] }],
       interface: {},
       browse: { category: "features", featureType: ["quality"] },
       create: { type: featureId, system: { subType: "quality" } },
     },
     disadvantage: {
-      label: `PF1.Subtypes.Item.${featureId}.disadvantage.Plural`,
+      label: `PF1.Subtypes.Item.${featureId}.disadvantage.many`,
       filters: [{ type: featureId, subTypes: ["disadvantage"] }],
       interface: {},
       browse: { category: "features", featureType: ["disadvantage"] },
       create: { type: featureId, system: { subType: "disadvantage" } },
     },
     misc: {
-      label: `PF1.Subtypes.Item.${featureId}.misc.Plural`,
+      label: `PF1.Subtypes.Item.${featureId}.misc.many`,
       filters: [{ type: featureId, subTypes: ["misc"] }],
       interface: {},
       browse: { category: "features", featureType: ["misc"] },
@@ -100,14 +100,14 @@ export const sheetSections = {
   },
   settlementEvent: {
     active: {
-      label: `PF1.Subtypes.Item.${settlementEventId}.active.Plural`,
+      label: `PF1.Subtypes.Item.${settlementEventId}.active.many`,
       filters: [{ type: settlementEventId, subTypes: ["active"] }],
       interface: {},
       browse: { category: "settlementEvents", eventType: ["active"] },
       create: { type: settlementEventId, system: { subType: "active" } },
     },
     misc: {
-      label: `PF1.Subtypes.Item.${settlementEventId}.misc.Plural`,
+      label: `PF1.Subtypes.Item.${settlementEventId}.misc.many`,
       filters: [{ type: settlementEventId, subTypes: ["misc"] }],
       interface: {},
       browse: { category: "settlementEvents", eventType: ["misc"] },
