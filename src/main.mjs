@@ -587,10 +587,10 @@ Hooks.on("deleteActor", async (actor, options, userId) => {
   if (actor.type === pf1ks.config.kingdomId && (actor.system.armies.length || actor.system.settlementProxies.length)) {
     const updates = [];
     for (const army of actor.system.armies) {
-      updates.push({ _id: army.actor._id, "system.-=kingdom": null });
+      updates.push({ _id: army.actor._id, "system.kingdom": new foundry.data.operators.ForcedDeletion() });
     }
     for (const settlement of actor.system.settlementProxies) {
-      updates.push({ _id: settlement.actor._id, "system.-=kingdom": null });
+      updates.push({ _id: settlement.actor._id, "system.kingdom": new foundry.data.operators.ForcedDeletion() });
     }
 
     const updated = await Actor.implementation.updateDocuments(updates);
@@ -665,7 +665,7 @@ Hooks.on("createActor", async (actor, options, userId) => {
 
     await linkedKingdom.update({ [`system.${proxyPath}`]: proxies });
   } else {
-    await actor.update({ "system.-=kingdom": null });
+    await actor.update({ "system.kingdom": new foundry.data.operators.ForcedDeletion() });
   }
 });
 

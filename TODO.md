@@ -7,6 +7,7 @@
 - create a generic actor-sheet hbs template if theyre all the same
 - create a base ActorSheet type?
 - create a base ActorModel type?
+- for actor sheets decid what should be accessible in ply mode vs edit mode
 
 - add a note and gmNotes section to each hex
 - profession soldier and merchant keys should be configurable

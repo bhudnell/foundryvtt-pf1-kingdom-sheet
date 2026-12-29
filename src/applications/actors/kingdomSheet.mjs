@@ -541,7 +541,7 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
         await this.actor.update({ "system.settlementProxies": settlements });
 
         await deletedSettlementActor.update({
-          "system.-=kingdom": null,
+          "system.kingdom": new foundry.data.operators.ForcedDeletion(),
         });
       },
     });
@@ -583,7 +583,7 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
         await this.actor.update({ "system.armies": armies });
 
         await deletedArmyActor.update({
-          "system.-=kingdom": null,
+          "system.kingdom": new foundry.data.operators.ForcedDeletion(),
         });
       },
     });
