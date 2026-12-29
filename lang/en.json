@@ -181,7 +181,10 @@
     "Buildings": "Buildings",
     "LotlessBuildings": "Lotless Buildings",
     "BuildingType": "Building Type",
-    "LotSize": "Number of lots",
+    "LotSize": {
+      "Label": "Number of lots",
+      "Short": "Lost Size"
+    },
     "Cost": "Cost (BP)",
     "Damaged": "Damaged",
     "Placement": "Placement",

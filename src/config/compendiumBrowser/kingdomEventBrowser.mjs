@@ -3,7 +3,7 @@ import { kingdomEventId } from "../config.mjs";
 const commonFilters = pf1.applications.compendiumBrowser.filters.common;
 
 class KingdomEventFilter extends pf1.applications.compendiumBrowser.filters.CheckboxFilter {
-  static id = "kingdomEvent";
+  static id = "eventType";
   static label = "PF1.Type";
   static type = kingdomEventId;
   static indexField = "system.subType";
@@ -15,5 +15,5 @@ class KingdomEventFilter extends pf1.applications.compendiumBrowser.filters.Chec
 
 export class KingdomEventBrowser extends pf1.applications.compendiumBrowser.CompendiumBrowser {
   static typeName = "PF1KS.Event.Kingdom";
-  static filterClasses = [commonFilters.PackFilter, KingdomEventFilter, commonFilters.TagFilter];
+  static filterClasses = [KingdomEventFilter];
 }
