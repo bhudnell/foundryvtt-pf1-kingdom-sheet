@@ -350,7 +350,9 @@ export class ArmyModel extends pf1.models.actor.abstract.BaseActorModel {
         });
       }
 
-      damageTooltip = await renderTemplate("systems/pf1/templates/dice/tooltip.hbs", { parts: tooltipParts });
+      damageTooltip = await foundry.applications.handlebars.renderTemplate("systems/pf1/templates/dice/tooltip.hbs", {
+        parts: tooltipParts,
+      });
       damage = this.system.damage;
     }
 

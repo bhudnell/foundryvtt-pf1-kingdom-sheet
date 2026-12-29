@@ -126,7 +126,7 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
 
         // unassigned buildings tab
         const hasUnassignedBuildings = this.actor.itemTypes[pf1ks.config.buildingId].some(
-          (building) => !building.isAssigned
+          (building) => !building.system.isAssigned
         );
         if (hasUnassignedBuildings) {
           config.tabs.push({
@@ -238,7 +238,7 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
           if (building.system.districtId !== district.id) {
             return arr;
           }
-          if (building.inGrid) {
+          if (building.system.inGrid) {
             arr[0].push(building);
           } else {
             arr[1].push(building);
@@ -267,14 +267,14 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
           id: building.id,
           img: building.img,
           name: building.name,
-          error: building.error,
+          error: building.system.error,
         })),
       };
     });
 
     // unassigned buildings
     context.unassignedBuildings = context.actor.itemTypes[pf1ks.config.buildingId]
-      .filter((building) => !building.isAssigned)
+      .filter((building) => !building.system.isAssigned)
       .map((building) => ({
         id: building.id,
         img: building.img,
@@ -469,22 +469,22 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
       return;
     }
 
-    const content = document.createElement("div");
-    content.innerHTML = await renderTemplate(
+    const html = document.createElement("div");
+    html.innerHTML = await foundry.applications.handlebars.renderTemplate(
       `modules/${pf1ks.config.moduleId}/templates/actors/settlement/building-tooltip.hbs`,
       {
         buildingId,
       }
     );
 
-    content.querySelector(".delete").addEventListener("click", (ev) => this._onBuildingDelete(ev, true));
-    content.querySelector(".edit").addEventListener("click", (ev) => this._onBuildingEdit(ev, true));
+    html.querySelector(".delete").addEventListener("click", (ev) => this._onBuildingDelete(ev, true));
+    html.querySelector(".edit").addEventListener("click", (ev) => this._onBuildingEdit(ev, true));
 
     if (!document.querySelector(`.locked-tooltip.pf1ks.building-${buildingId}`)) {
       await game.tooltip.activate(el, {
-        content,
+        html,
         locked: true,
-        direction: TooltipManager.TOOLTIP_DIRECTIONS.CENTER,
+        direction: foundry.helpers.interaction.TooltipManager.implementation.TOOLTIP_DIRECTIONS.CENTER,
         cssClass: "pf1 change-menu pf1ks building-" + buildingId,
       });
     }
@@ -498,11 +498,11 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
       return;
     }
     const building = this.actor.items.get(buildingId);
-    const content = document.createElement("span");
-    content.textContent = `${building.name} (${pf1ks.config.buildingTypes[building.system.type].name})`;
+    const html = document.createElement("span");
+    html.textContent = `${building.name} (${pf1ks.config.buildingTypes[building.system.type].name})`;
 
     game.tooltip.activate(el, {
-      content,
+      html,
       cssClass: "pf1",
     });
   }
@@ -629,7 +629,7 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
   _computeOccupiedCells(districtId, excludeId) {
     const occupied = new Set();
     this.actor.itemTypes[pf1ks.config.buildingId]
-      .filter((b) => b.system.districtId === districtId && b.id !== excludeId && b.inGrid)
+      .filter((b) => b.system.districtId === districtId && b.id !== excludeId && b.system.inGrid)
       .forEach((b) => {
         for (let x = b.system.x; x < b.system.x + b.system.width; x++) {
           for (let y = b.system.y; y < b.system.y + b.system.height; y++) {

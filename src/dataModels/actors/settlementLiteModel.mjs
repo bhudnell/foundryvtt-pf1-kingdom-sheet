@@ -214,6 +214,7 @@ export class SettlementLiteModel extends pf1.models.actor.abstract.BaseActorMode
   getSourceDetails(path, sources) {
     super.getSourceDetails(path, sources);
 
+    // TODO from here down doesnt work
     // magic items
     const miRE = /^system\.magicItems\.(?<mi>\w+)\.max\.total$/.exec(path);
     if (miRE) {

@@ -9,6 +9,7 @@
 - create a base ActorModel type?
 - for actor sheets decid what should be accessible in ply mode vs edit mode
 
+- army sheet needs error border when current tactics/boons > max
 - add a note and gmNotes section to each hex
 - profession soldier and merchant keys should be configurable
 - add fame/infamy as context note target
@@ -45,7 +46,6 @@
 ## Misc
 
 - clean up compendium extraction (especially journals)
-- add `description.unidentified` to itemBaseModel and break description out like system items
 - Print control DC on economy/loyalty/stability checks
 - other optional rules: https://aonprd.com/Rules.aspx?ID=1547
   - abandoned buildings

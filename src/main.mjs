@@ -361,7 +361,10 @@ Hooks.on("renderSceneConfig", async (config, html) => {
     opacity: config.document.getFlag(pf1ks.config.moduleId, "opacity") ?? pf1ks.config.defaultHexOpacity,
   };
 
-  const content = await renderTemplate(`modules/${pf1ks.config.moduleId}/templates/scene/settings.hbs`, templateData);
+  const content = await foundry.applications.handlebars.renderTemplate(
+    `modules/${pf1ks.config.moduleId}/templates/scene/settings.hbs`,
+    templateData
+  );
 
   const basicsTab = html.querySelector('div[data-tab="basics"]');
   if (basicsTab) {

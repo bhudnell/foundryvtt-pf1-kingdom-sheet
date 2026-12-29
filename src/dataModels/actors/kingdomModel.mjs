@@ -637,7 +637,10 @@ export class KingdomModel extends pf1.models.actor.abstract.BaseActorModel {
       style: CONST.CHAT_MESSAGE_STYLES.OTHER,
       rolls: [roll],
       sound: options.noSound ? undefined : CONFIG.sounds.dice,
-      content: await renderTemplate(`modules/${pf1ks.config.moduleId}/templates/chat/event-roll.hbs`, templateData),
+      content: await foundry.applications.handlebars.renderTemplate(
+        `modules/${pf1ks.config.moduleId}/templates/chat/event-roll.hbs`,
+        templateData
+      ),
       speaker: ChatMessage.getSpeaker({ actor, token, alias: token?.name }),
       flags: { [pf1ks.config.moduleId]: { eventChanceCard: true } },
     };

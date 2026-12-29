@@ -132,7 +132,7 @@ export class SettlementModel extends pf1.models.actor.abstract.BaseActorModel {
 
   prepareDerivedData() {
     const totalLots = this.parent.itemTypes[pf1ks.config.buildingId]
-      .filter((building) => building.isAssigned && !building.error)
+      .filter((building) => building.system.isAssigned && !building.system.error)
       .reduce((acc, curr) => acc + curr.system.lotSize, 0);
     const altSettlementMultiplier = totalLots > 40 ? this.districts.length : 1;
 
@@ -266,7 +266,7 @@ export class SettlementModel extends pf1.models.actor.abstract.BaseActorModel {
 
     // overlapping buildings check TODO should this go to another function?
     const updates = [];
-    const gridBuildings = this.parent.itemTypes[pf1ks.config.buildingId].filter((b) => b.inGrid);
+    const gridBuildings = this.parent.itemTypes[pf1ks.config.buildingId].filter((b) => b.system.inGrid);
     for (const building of gridBuildings) {
       const districtBuildings = gridBuildings.filter(
         (db) => db.system.districtId === building.system.districtId && db.id !== building.id
@@ -427,6 +427,7 @@ export class SettlementModel extends pf1.models.actor.abstract.BaseActorModel {
       }
     }
 
+    // TODO from here down doesnt work
     // magic items
     const miRE = /^system\.magicItems\.(?<mi>\w+)\.max$/.exec(path);
     if (miRE) {
