@@ -755,7 +755,7 @@ export class KingdomModel extends pf1.models.actor.abstract.BaseActorModel {
       const { key } = fameInfamyRE.groups;
 
       if (this[key].base) {
-        sources.push(
+        sources.unshift(
           new pf1.components.SourceInfo(this[key].base, undefined, { name: pf1.config.bonusTypes.base, builtIn: true })
         );
       }
