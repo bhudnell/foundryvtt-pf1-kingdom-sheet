@@ -230,7 +230,6 @@ export class SettlementLiteSheet extends pf1.applications.actor.abstract.ActorSh
     return confirm;
   }
 
-  // overrides
   _focusTabByItem(item) {
     let tabId;
     switch (item.type) {
@@ -246,7 +245,7 @@ export class SettlementLiteSheet extends pf1.applications.actor.abstract.ActorSh
 
   async _getTooltipContext(fullId, context) {
     const actor = this.actor;
-    const actorData = actor.system;
+    const system = actor.system;
 
     // Lazy roll data
     const lazy = {
@@ -256,10 +255,12 @@ export class SettlementLiteSheet extends pf1.applications.actor.abstract.ActorSh
       },
     };
 
-    const getNotes = async (context) =>
-      (await actor.getContextNotesParsed(context, { rollData: lazy.rollData, roll: false })).map((n) => n.text);
+    const getNotes = async (context, all = true) => {
+      const notes = await actor.getContextNotesParsed(context, { all, rollData: lazy.rollData, roll: false });
+      return notes.map((n) => n.text);
+    };
 
-    let header, subHeader;
+    let header, subHeader, hint;
     const details = [];
     const paths = [];
     const sources = [];
@@ -275,7 +276,7 @@ export class SettlementLiteSheet extends pf1.applications.actor.abstract.ActorSh
       case "spellcasting":
         paths.push({
           path: `@attributes.${id}.total`,
-          value: actorData.attributes[id].total,
+          value: system.attributes[id].total,
         });
         sources.push({
           sources: actor.getSourceDetails(`system.attributes.${id}.total`),
@@ -285,17 +286,17 @@ export class SettlementLiteSheet extends pf1.applications.actor.abstract.ActorSh
       case "alignment":
       case "government":
         Object.entries(pf1ks.config.settlementModifiers).forEach(([mod, label]) => {
-          if (actorData.modifiers[mod][id]) {
+          if (system.modifiers[mod][id]) {
             paths.push({
               path: label,
-              value: actorData.modifiers[mod][id].signedString(),
+              value: system.modifiers[mod][id].signedString(),
             });
           }
         });
-        if (actorData.attributes.spellcasting[id]) {
+        if (system.attributes.spellcasting[id]) {
           paths.push({
             path: pf1ks.config.settlementAttributes.spellcasting,
-            value: actorData.attributes.spellcasting[id].signedString(),
+            value: system.attributes.spellcasting[id].signedString(),
           });
         }
         break;
@@ -307,7 +308,7 @@ export class SettlementLiteSheet extends pf1.applications.actor.abstract.ActorSh
       case "society":
         paths.push({
           path: `@modifiers.${id}.total`,
-          value: actorData.modifiers[id].total,
+          value: system.modifiers[id].total,
         });
         sources.push({
           sources: actor.getSourceDetails(`system.modifiers.${id}.total`),
@@ -319,15 +320,15 @@ export class SettlementLiteSheet extends pf1.applications.actor.abstract.ActorSh
         paths.push(
           {
             path: `@magicItems.${detail}.current`,
-            value: actorData.magicItems[detail].current,
+            value: system.magicItems[detail].current,
           },
           {
             path: `@magicItems.${detail}.max.base`,
-            value: actorData.magicItems[detail].max.base,
+            value: system.magicItems[detail].max.base,
           },
           {
             path: `@magicItems.${detail}.max.total`,
-            value: actorData.magicItems[detail].max.total,
+            value: system.magicItems[detail].max.total,
           }
         );
         sources.push({
@@ -341,11 +342,14 @@ export class SettlementLiteSheet extends pf1.applications.actor.abstract.ActorSh
         throw new Error(`Invalid extended tooltip identifier "${fullId}"`);
     }
 
-    context.header = header;
-    context.subHeader = subHeader;
-    context.details = details;
-    context.paths = paths;
-    context.sources = sources;
-    context.notes = notes ?? [];
+    Object.assign(context, {
+      header,
+      hint,
+      subHeader,
+      details,
+      paths,
+      sources,
+      notes: notes ?? [],
+    });
   }
 }

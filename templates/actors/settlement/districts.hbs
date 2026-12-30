@@ -14,7 +14,7 @@
         </div>
       {{/each}}
 
-      {{#if unassignedBuildings.length}}
+      {{#if unassignedBuildings.items.length}}
         <a
           class="item icon"
           data-tab="unassigned"
@@ -92,7 +92,7 @@
 
           {{#each buildings}}
             <div
-              class="building"
+              class="building draggable"
               data-item-id="{{ id }}"
               style="top: calc(82px * {{ y }} + 1px);
                     left: calc(82px * {{ x }} + 1px);
@@ -129,7 +129,7 @@
           </li>
 
           {{#each lotlessBuildings}}
-            <li class="item flexrow" data-item-id="{{ id }}">
+            <li class="item flexrow draggable" data-item-id="{{ id }}">
               <div
                 class="item-image"
                 style="background-image: url(&quot;{{ img }}&quot;)"
@@ -162,7 +162,7 @@
   {{/each}}
 
   {{! Unassigned Buildings Tab }}
-  <section class="tab unassigned" data-group="districts" data-tab="unassigned">
+  <section class="tab unassigned {{unassignedBuildings.tab.cssClass}}" data-group="districts" data-tab="unassigned">
     {{> (concat "modules/" moduleId "/templates/actors/settlement/unassigned-buildings.hbs")}}
   </section>
 </section>

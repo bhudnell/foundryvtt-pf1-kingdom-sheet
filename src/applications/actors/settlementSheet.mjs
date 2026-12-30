@@ -40,6 +40,9 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
       deleteMagicItem: this._deleteMagicItem,
 
       settings: this._onOpenSettings,
+
+      // system overrides
+      createItem: this._onCreateItem,
     },
   };
 
@@ -132,7 +135,6 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
           config.tabs.push({
             id: "unassigned",
             label: "PF1KS.UnassignedBuildings",
-            cssClass: ["icon"],
           });
         }
 
@@ -140,7 +142,6 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
         config.tabs.push({
           id: "create",
           label: "PF1KS.CreateDistrict",
-          cssClass: ["icon"],
         });
         config.initial = districts.length ? districts[0].id : undefined;
         break;
@@ -273,13 +274,16 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
     });
 
     // unassigned buildings
-    context.unassignedBuildings = context.actor.itemTypes[pf1ks.config.buildingId]
-      .filter((building) => !building.system.isAssigned)
-      .map((building) => ({
-        id: building.id,
-        img: building.img,
-        name: building.name,
-      }));
+    context.unassignedBuildings = {
+      tab: context.tabs.districts.unassigned,
+      items: context.actor.itemTypes[pf1ks.config.buildingId]
+        .filter((building) => !building.system.isAssigned)
+        .map((building) => ({
+          id: building.id,
+          img: building.img,
+          name: building.name,
+        })),
+    };
   }
 
   _prepareFeatures(context) {
@@ -451,6 +455,11 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
   async _onRender(context, options) {
     await super._onRender(context, options);
 
+    if (options.renderContext === "createitems" && options.renderData.length === 1) {
+      const item = options.renderData[0];
+      this._focusTabByItem(item);
+    }
+
     const html = this.window.content;
 
     html.querySelectorAll(".building").forEach((building) => {
@@ -541,23 +550,23 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
     }
   }
 
-  // overrides
+  // system overrides
   // this function is almost identical to the system function on actor-sheet.mjs, except it allows
   // the districtId of buildings to be pre-populated and the turn of events to match the kingdom turn
-  _onItemCreate(event) {
+  static async _onCreateItem(event, target) {
     event.preventDefault();
-    const el = event.currentTarget;
 
-    const [categoryId, sectionId] = el.dataset.create?.split(".") ?? [];
+    const [categoryId, sectionId] = target.dataset.create?.split(".") ?? [];
     const createData = foundry.utils.deepClone(pf1.config.sheetSections[categoryId]?.[sectionId]?.create);
     if (!createData) {
       throw new Error(`No creation data found for "${categoryId}.${sectionId}"`);
     }
-    const type = createData.type || el.dataset.type;
+
+    const type = createData.type || target.dataset.type;
     const subType = createData.system?.subType;
 
     // This is the part I had to add
-    const districtId = el.dataset.districtId;
+    const districtId = target.dataset.districtId;
     if (districtId) {
       createData.system ??= {};
       createData.system.districtId = districtId;
@@ -596,6 +605,7 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
     return Item.implementation.create(newItem.toObject(), { parent: this.actor, renderSheet: true });
   }
 
+  // TODO remove once district data model type changes
   async _updateObject(event, formData) {
     const changed = foundry.utils.expandObject(formData);
 
@@ -610,38 +620,6 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
 
     return super._updateObject(event, changed);
   }
-
-  _createDragDropData(event, building) {
-    const district = event.target.closest(".district");
-    const districtId = district.dataset.id;
-
-    return {
-      isBuilding: building.type === pf1ks.config.buildingId,
-      id: building.id,
-      width: building.system.width,
-      height: building.system.height,
-      lotSize: building.system.lotSize,
-      districtId,
-      occupiedCells: this._computeOccupiedCells(districtId, building.id),
-    };
-  }
-
-  _computeOccupiedCells(districtId, excludeId) {
-    const occupied = new Set();
-    this.actor.itemTypes[pf1ks.config.buildingId]
-      .filter((b) => b.system.districtId === districtId && b.id !== excludeId && b.system.inGrid)
-      .forEach((b) => {
-        for (let x = b.system.x; x < b.system.x + b.system.width; x++) {
-          for (let y = b.system.y; y < b.system.y + b.system.height; y++) {
-            occupied.add(`${x},${y}`);
-          }
-        }
-      });
-    return occupied;
-  }
-
-  // data for building grid drag/drop
-  _dragDropData = null;
 
   async _onDragOver(e) {
     await super._onDragOver(e);
@@ -712,7 +690,7 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
   // this function is almost identical to the system function on actor-sheet.mjs, except it
   // allows handling of buildings when dropped, the turn of events to match the kingdom turn
   // when dropped, and removes some of the unnecessary stuff
-  async _onDropItem(event, data) {
+  async _onDropItem(event, sourceItem) {
     // Prevents double building creation when dropping new items onto the grid
     event.stopPropagation();
 
@@ -720,20 +698,19 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
       return void ui.notifications.warn("PF1.Error.NoActorPermission", { localize: true });
     }
 
-    const sourceItem = await Item.implementation.fromDropData(data);
+    const sameSource = this.actor === sourceItem.actor;
 
-    const sameActor = sourceItem.actor === this.actor;
-
-    const itemData = game.items.fromCompendium(sourceItem, {
-      clearFolder: true,
-      keepId: sameActor,
-      clearSort: !sameActor,
-    });
+    const itemData = sourceItem.inCompendium
+      ? game.items.fromCompendium(sourceItem, {
+          clearFolder: true,
+          clearSort: !sameSource,
+        })
+      : sourceItem.clone({}, { addSource: true }).toObject();
 
     // this is the new stuff
     // building handling
     if (itemData.type === pf1ks.config.buildingId) {
-      return this._handleBuildings(event, itemData, sourceItem, sameActor);
+      return this._handleBuildings(event, itemData, sourceItem, sameSource);
     }
 
     // event handling
@@ -742,16 +719,51 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
     }
     // end of new stuff
 
-    // Handle item sorting within the same actor
-    if (sameActor) {
-      return this._onSortItem(event, itemData);
+    // Handle drops within same collection -> this has to be after building handling otherwise drag/drop within the actor fails
+    if (sameSource) {
+      const result = this._onSortItem(event, sourceItem);
+      return result?.length ? sourceItem : null;
     }
 
     // Create the owned item
-    return this._onDropItemCreate(itemData);
+    return this._onDropItemCreate(event, itemData, sourceItem);
   }
 
-  _handleBuildings(event, itemData, sourceItem, sameActor) {
+  // end of system overrides
+
+  _createDragDropData(event, building) {
+    const district = event.target.closest(".district");
+    const districtId = district.dataset.id;
+
+    return {
+      isBuilding: building.type === pf1ks.config.buildingId,
+      id: building.id,
+      width: building.system.width,
+      height: building.system.height,
+      lotSize: building.system.lotSize,
+      districtId,
+      occupiedCells: this._computeOccupiedCells(districtId, building.id),
+    };
+  }
+
+  _computeOccupiedCells(districtId, excludeId) {
+    const occupied = new Set();
+    this.actor.itemTypes[pf1ks.config.buildingId]
+      .filter((b) => b.system.districtId === districtId && b.id !== excludeId && b.system.inGrid)
+      .forEach((b) => {
+        for (let x = b.system.x; x < b.system.x + b.system.width; x++) {
+          for (let y = b.system.y; y < b.system.y + b.system.height; y++) {
+            occupied.add(`${x},${y}`);
+          }
+        }
+      });
+    return occupied;
+  }
+
+  // data for building grid drag/drop
+  _dragDropData = null;
+
+  _handleBuildings(event, itemData, sourceItem, sameSource) {
     const district = event.target.closest(".district");
     const districtId = district?.dataset.id;
     if (districtId) {
@@ -785,12 +797,12 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
       });
     }
 
-    if (!sameActor) {
+    if (!sameSource) {
       if (valid) {
         itemData.system.x = x;
         itemData.system.y = y;
       }
-      return this._onDropItemCreate(itemData);
+      return this._onDropItemCreate(event, itemData, sourceItem);
     }
 
     if (valid) {
@@ -855,7 +867,7 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
 
   async _getTooltipContext(fullId, context) {
     const actor = this.actor;
-    const actorData = actor.system;
+    const system = actor.system;
 
     // Lazy roll data
     const lazy = {
@@ -865,10 +877,12 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
       },
     };
 
-    const getNotes = async (context) =>
-      (await actor.getContextNotesParsed(context, { rollData: lazy.rollData, roll: false })).map((n) => n.text);
+    const getNotes = async (context, all = true) => {
+      const notes = await actor.getContextNotesParsed(context, { all, rollData: lazy.rollData, roll: false });
+      return notes.map((n) => n.text);
+    };
 
-    let header, subHeader;
+    let header, subHeader, hint;
     const details = [];
     const paths = [];
     const sources = [];
@@ -886,7 +900,7 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
       case "maxBaseValue":
         paths.push({
           path: `@attributes.${id}.total`,
-          value: actorData.attributes[id].total,
+          value: system.attributes[id].total,
         });
         sources.push({
           sources: actor.getSourceDetails(`system.attributes.${id}.total`),
@@ -896,17 +910,17 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
       case "alignment":
       case "government":
         Object.entries(pf1ks.config.settlementModifiers).forEach(([mod, label]) => {
-          if (actorData.modifiers[mod][id]) {
+          if (system.modifiers[mod][id]) {
             paths.push({
               path: label,
-              value: actorData.modifiers[mod][id].signedString(),
+              value: system.modifiers[mod][id].signedString(),
             });
           }
         });
-        if (actorData.attributes.spellcasting[id]) {
+        if (system.attributes.spellcasting[id]) {
           paths.push({
             path: pf1ks.config.settlementAttributes.spellcasting,
-            value: actorData.attributes.spellcasting[id].signedString(),
+            value: system.attributes.spellcasting[id].signedString(),
           });
         }
         break;
@@ -919,11 +933,11 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
         paths.push(
           {
             path: `@modifiers.${id}.settlementTotal`,
-            value: actorData.modifiers[id].settlementTotal,
+            value: system.modifiers[id].settlementTotal,
           },
           {
             path: `@modifiers.${id}.total`,
-            value: actorData.modifiers[id].total,
+            value: system.modifiers[id].total,
           }
         );
         sources.push({
@@ -935,7 +949,7 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
       case "magic-items":
         paths.push({
           path: `@magicItems.${detail}.max`,
-          value: actorData.magicItems[detail].max,
+          value: system.magicItems[detail].max,
         });
         sources.push({
           sources: actor.getSourceDetails(`system.magicItems.${detail}.max`),
@@ -948,11 +962,14 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
         throw new Error(`Invalid extended tooltip identifier "${fullId}"`);
     }
 
-    context.header = header;
-    context.subHeader = subHeader;
-    context.details = details;
-    context.paths = paths;
-    context.sources = sources;
-    context.notes = notes ?? [];
+    Object.assign(context, {
+      header,
+      hint,
+      subHeader,
+      details,
+      paths,
+      sources,
+      notes: notes ?? [],
+    });
   }
 }

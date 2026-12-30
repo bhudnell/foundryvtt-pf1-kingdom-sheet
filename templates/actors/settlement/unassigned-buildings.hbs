@@ -14,8 +14,8 @@
       {{/if}}
     </li>
 
-    {{#each unassignedBuildings}}
-      <li class="item flexrow" data-item-id="{{ id }}">
+    {{#each unassignedBuildings.items}}
+      <li class="item flexrow draggable" data-item-id="{{ id }}">
         <div
           class="item-image"
           style="background-image: url(&quot;{{ img }}&quot;)"

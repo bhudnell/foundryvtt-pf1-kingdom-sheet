@@ -169,7 +169,7 @@ export class SettlementLiteModel extends pf1.models.actor.abstract.BaseActorMode
    * Change stuff
    */
   getChangeTargets(fullTarget, type, value) {
-    const re = /^(?<prefix>[\w-]+)_(?<target>.+)$/.exec(fullTarget);
+    const re = /^(?<prefix>[\w-]+?)_(?<target>.+)$/.exec(fullTarget);
     const { prefix, target } = re?.groups ?? {};
 
     if (prefix !== pf1ks.config.changePrefix) {

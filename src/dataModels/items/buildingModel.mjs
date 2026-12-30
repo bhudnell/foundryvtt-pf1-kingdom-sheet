@@ -37,7 +37,7 @@ export class BuildingModel extends ItemBaseModel {
   getLabels(labels, options) {
     super.getLabels(labels, options);
 
-    labels.subType = pf1ks.config.buildingTypes[this.type].name;
+    labels.subType = pf1ks.config.buildingTypes[this.type]?.name;
   }
 
   get lotSize() {

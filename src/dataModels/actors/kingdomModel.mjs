@@ -652,7 +652,7 @@ export class KingdomModel extends pf1.models.actor.abstract.BaseActorModel {
    * Change stuff
    */
   getChangeTargets(fullTarget, type, value) {
-    const re = /^(?<prefix>[\w-]+)_(?<target>.+)$/.exec(fullTarget);
+    const re = /^(?<prefix>[\w-]+?)_(?<target>.+)$/.exec(fullTarget);
     const { prefix, target } = re?.groups ?? {};
 
     if (prefix !== pf1ks.config.changePrefix) {
@@ -700,22 +700,28 @@ export class KingdomModel extends pf1.models.actor.abstract.BaseActorModel {
         },
       };
 
-      sources = sources.filter((source) => {
-        if (Object.keys(collapsed).includes(source.item?.type)) {
-          collapsed[source.item.type].value += source.value;
-          return false;
-        }
+      sources.splice(
+        0,
+        sources.length,
+        ...sources.filter((source) => {
+          if (Object.keys(collapsed).includes(source.item?.type)) {
+            collapsed[source.item.type].value += source.value;
+            return false;
+          }
 
-        return true;
-      });
+          return true;
+        })
+      );
 
       for (const { name, value } of Object.values(collapsed)) {
-        sources.push(
-          new pf1.components.SourceInfo(value, undefined, {
-            name,
-            builtIn: true,
-          })
-        );
+        if (value) {
+          sources.push(
+            new pf1.components.SourceInfo(value, undefined, {
+              name,
+              builtIn: true,
+            })
+          );
+        }
       }
     }
 

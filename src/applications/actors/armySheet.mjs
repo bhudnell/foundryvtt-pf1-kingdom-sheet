@@ -269,7 +269,6 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
     this.actor.update({ "system.commander.actor": null });
   }
 
-  // overrides
   _focusTabByItem(item) {
     let tabId;
     switch (item.type) {
@@ -287,9 +286,9 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
     }
   }
 
-  async _getTooltipContext(id, context) {
+  async _getTooltipContext(fullId, context) {
     const actor = this.actor;
-    const actorData = actor.system;
+    const system = actor.system;
 
     // Lazy roll data
     const lazy = {
@@ -299,38 +298,43 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
       },
     };
 
-    const getNotes = async (context) =>
-      (await actor.getContextNotesParsed(context, { rollData: lazy.rollData, roll: false })).map((n) => n.text);
+    const getNotes = async (context, all = true) => {
+      const notes = await actor.getContextNotesParsed(context, { all, rollData: lazy.rollData, roll: false });
+      return notes.map((n) => n.text);
+    };
 
-    let header, subHeader;
+    let header, subHeader, hint;
     const details = [];
     const paths = [];
     const sources = [];
     let notes;
 
+    const re = /^(?<id>[\w-]+)(?:\.(?<detail>.*))?$/.exec(fullId);
+    const { id, detail } = re?.groups ?? {};
+
     switch (id) {
       case "acr":
         paths.push({
           path: "@acr",
-          value: actorData.acr,
+          value: system.acr,
         });
         break;
       case "hp":
         paths.push(
           {
             path: "@hp.current",
-            value: actorData.hp.current,
+            value: system.hp.current,
           },
           {
             path: "@hp.max",
-            value: actorData.hp.max,
+            value: system.hp.max,
           }
         );
         break;
       case "size":
         paths.push({
           path: "@size",
-          value: actorData.size,
+          value: system.size,
         });
         break;
       case "speed":
@@ -347,12 +351,12 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
         paths.push(
           {
             path: "@speed.base",
-            value: actorData.speed.base,
+            value: system.speed.base,
             unit: game.i18n.localize("PF1KS.Army.SpeedUnit"),
           },
           {
             path: "@speed.total",
-            value: actorData.speed.total,
+            value: system.speed.total,
             unit: game.i18n.localize("PF1KS.Army.SpeedUnit"),
           }
         );
@@ -361,15 +365,15 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
         paths.push(
           {
             path: "@morale.base",
-            value: actorData.morale.base,
+            value: system.morale.base,
           },
           {
             path: "@morale.commander",
-            value: actorData.morale.commander,
+            value: system.morale.commander,
           },
           {
             path: "@morale.total",
-            value: actorData.morale.total,
+            value: system.morale.total,
           }
         );
         sources.push({
@@ -384,17 +388,17 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
         paths.push(
           {
             path: `@${id}.base`,
-            value: actorData[id].base,
+            value: system[id].base,
           },
           {
             path: `@${id}.total`,
-            value: actorData[id].total,
+            value: system[id].total,
           }
         );
         if (id === "consumption") {
           paths.push({
             path: `@${id}.scaleFactor`,
-            value: actorData[id].scaleFactor,
+            value: system[id].scaleFactor,
           });
         }
         sources.push({
@@ -407,15 +411,15 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
         paths.push(
           {
             path: game.i18n.localize("PF1KS.Army.DV"),
-            value: ((actorData.strategy - 2) * -2).signedString(),
+            value: ((system.strategy - 2) * -2).signedString(),
           },
           {
             path: game.i18n.localize("PF1KS.Army.OM"),
-            value: ((actorData.strategy - 2) * 2).signedString(),
+            value: ((system.strategy - 2) * 2).signedString(),
           },
           {
             path: game.i18n.localize("PF1.Damage.Bonus"),
-            value: ((actorData.strategy - 2) * 3).signedString(),
+            value: ((system.strategy - 2) * 3).signedString(),
           }
         );
         break;
@@ -427,7 +431,7 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
           },
           {
             path: game.i18n.localize("PF1KS.Consumption"),
-            value: Math.max(Math.floor(actorData.consumption.scaleFactor), 1).signedString(),
+            value: Math.max(Math.floor(system.consumption.scaleFactor), 1).signedString(),
           }
         );
         break;
@@ -439,7 +443,7 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
           },
           {
             path: game.i18n.localize("PF1KS.Consumption"),
-            value: Math.max(Math.floor(2 * actorData.consumption.scaleFactor), 1).signedString(),
+            value: Math.max(Math.floor(2 * system.consumption.scaleFactor), 1).signedString(),
           }
         );
         break;
@@ -451,7 +455,7 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
           },
           {
             path: game.i18n.localize("PF1KS.Consumption"),
-            value: Math.max(Math.floor(actorData.consumption.scaleFactor), 1).signedString(),
+            value: Math.max(Math.floor(system.consumption.scaleFactor), 1).signedString(),
           }
         );
         break;
@@ -463,14 +467,14 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
           },
           {
             path: game.i18n.localize("PF1KS.Consumption"),
-            value: Math.max(Math.floor(2 * actorData.consumption.scaleFactor), 1).signedString(),
+            value: Math.max(Math.floor(2 * system.consumption.scaleFactor), 1).signedString(),
           }
         );
         break;
       case "ranged":
         paths.push({
           path: game.i18n.localize("PF1KS.Consumption"),
-          value: Math.max(Math.floor(actorData.consumption.scaleFactor), 1).signedString(),
+          value: Math.max(Math.floor(system.consumption.scaleFactor), 1).signedString(),
         });
         break;
       case "mounts":
@@ -485,7 +489,7 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
           },
           {
             path: game.i18n.localize("PF1KS.Consumption"),
-            value: Math.max(Math.floor(actorData.consumption.scaleFactor), 1).signedString(),
+            value: Math.max(Math.floor(system.consumption.scaleFactor), 1).signedString(),
           }
         );
         break;
@@ -504,7 +508,7 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
       case "damage":
         paths.push({
           path: "@damage.total",
-          value: actorData.damage.total,
+          value: system.damage.total,
         });
         sources.push({
           sources: actor.getSourceDetails("system.damage.total"),
@@ -522,15 +526,15 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
         paths.push(
           {
             path: "@commander.chaMod",
-            value: actorData.commander.chaMod,
+            value: system.commander.chaMod,
           },
           {
             path: "@commander.profSoldier",
-            value: actorData.commander.profSoldier,
+            value: system.commander.profSoldier,
           },
           {
             path: "@commander.leadership",
-            value: actorData.commander.leadership,
+            value: system.commander.leadership,
           }
         );
         break;
@@ -539,11 +543,14 @@ export class ArmySheet extends pf1.applications.actor.abstract.ActorSheetPF {
         throw new Error(`Invalid extended tooltip identifier "${id}"`);
     }
 
-    context.header = header;
-    context.subHeader = subHeader;
-    context.details = details;
-    context.paths = paths;
-    context.sources = sources;
-    context.notes = notes ?? [];
+    Object.assign(context, {
+      header,
+      hint,
+      subHeader,
+      details,
+      paths,
+      sources,
+      notes: notes ?? [],
+    });
   }
 }

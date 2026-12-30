@@ -119,8 +119,17 @@ Hooks.once("libWrapper.Ready", () => {
     async function (wrapper, event) {
       const wrapped = await wrapper(event);
       const itemData = JSON.parse(event.dataTransfer.getData("text/plain"));
-      const { documentId, itemId } = event.currentTarget.dataset;
-      itemData.id = itemId ?? documentId;
+      pf1ks._temp.dragDrop = itemData;
+      return wrapped;
+    },
+    libWrapper.WRAPPER
+  );
+  libWrapper.register(
+    pf1ks.config.moduleId,
+    "pf1.applications.compendiumBrowser.CompendiumBrowser.prototype._onDragStart",
+    async function (wrapper, event, target) {
+      const wrapped = wrapper(event, target);
+      const itemData = JSON.parse(event.dataTransfer.getData("text/plain"));
       pf1ks._temp.dragDrop = itemData;
       return wrapped;
     },

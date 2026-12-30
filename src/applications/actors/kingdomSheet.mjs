@@ -47,6 +47,9 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
       deleteArmy: this._deleteArmy,
 
       settings: this._onOpenSettings,
+
+      // system overrides
+      createItem: this._onCreateItem,
     },
   };
 
@@ -663,19 +666,19 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
     button.disabled = false;
   }
 
-  // overrides
+  // system overrides
   // this function is almost identical to the system function on actor-sheet.mjs, except it allows
   // the turn of events to match the kingdom turn
-  _onItemCreate(event) {
+  static async _onCreateItem(event, target) {
     event.preventDefault();
-    const el = event.currentTarget;
 
-    const [categoryId, sectionId] = el.dataset.create?.split(".") ?? [];
+    const [categoryId, sectionId] = target.dataset.create?.split(".") ?? [];
     const createData = foundry.utils.deepClone(pf1.config.sheetSections[categoryId]?.[sectionId]?.create);
     if (!createData) {
       throw new Error(`No creation data found for "${categoryId}.${sectionId}"`);
     }
-    const type = createData.type || el.dataset.type;
+
+    const type = createData.type || target.dataset.type;
     const subType = createData.system?.subType;
 
     // This is the part I had to add
@@ -716,20 +719,25 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
   // this function is almost identical to the system function on actor-sheet.mjs, except it
   // allows the turn of events to match the kingdom turn when dropped, and removes some of the
   // unnecessary stuff
-  async _onDropItem(event, data) {
+  async _onDropItem(event, sourceItem) {
     if (!this.actor.isOwner) {
       return void ui.notifications.warn("PF1.Error.NoActorPermission", { localize: true });
     }
 
-    const sourceItem = await Item.implementation.fromDropData(data);
+    const sameSource = this.actor === sourceItem.actor;
 
-    const sameActor = sourceItem.actor === this.actor;
+    // Handle drops within same collection
+    if (sameSource) {
+      const result = this._onSortItem(event, sourceItem);
+      return result?.length ? sourceItem : null;
+    }
 
-    const itemData = game.items.fromCompendium(sourceItem, {
-      clearFolder: true,
-      keepId: sameActor,
-      clearSort: !sameActor,
-    });
+    const itemData = sourceItem.inCompendium
+      ? game.items.fromCompendium(sourceItem, {
+          clearFolder: true,
+          clearSort: !sameSource,
+        })
+      : sourceItem.clone({}, { addSource: true }).toObject();
 
     // this is the new stuff
     // event handling
@@ -738,20 +746,17 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
     }
     // end of new stuff
 
-    // Handle item sorting within the same actor
-    if (sameActor) {
-      return this._onSortItem(event, itemData);
-    }
-
     // Create the owned item
-    return this._onDropItemCreate(itemData);
+    return this._onDropItemCreate(event, itemData, sourceItem);
   }
 
+  // end of system overrides
+
   // allows dropping settlements and armies onto kingdoms
-  async _onDropActor(event, data) {
+  async _onDropActor(event, sourceActor) {
     event.preventDefault();
 
-    const actorData = await Actor.fromDropData(data);
+    const actorData = await Actor.fromDropData(sourceActor);
 
     if (actorData.type !== pf1ks.config.settlementId && actorData.type !== pf1ks.config.armyId) {
       return false;
@@ -771,7 +776,7 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
 
     let actor;
     if (source === "Actor") {
-      actor = await fromUuid(data.uuid);
+      actor = await fromUuid(sourceActor.uuid);
     } else {
       actor = await Actor.create(actorData.toObject());
     }
