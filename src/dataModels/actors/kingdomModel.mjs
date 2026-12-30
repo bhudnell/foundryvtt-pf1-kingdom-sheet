@@ -391,7 +391,7 @@ export class KingdomModel extends pf1.models.actor.abstract.BaseActorModel {
         continue;
       }
 
-      HexStore.getKingdomHexes(this.id, scene).forEach((hex) => {
+      HexStore.getKingdomHexes(this.parent.id, scene).forEach((hex) => {
         const hexChanges = computeHexEffects(hex);
         for (const change of hexChanges ?? []) {
           const key = this.settings.collapseTooltips
@@ -409,11 +409,12 @@ export class KingdomModel extends pf1.models.actor.abstract.BaseActorModel {
     }
 
     for (const change of condensedTerrainChanges.values()) {
-      change.flavor = this.settings.collapseTooltips
+      const flavor = this.settings.collapseTooltips
         ? game.i18n.localize("PF1KS.Improvements")
         : pf1ks.config[change.sourceType][change.sourceId].name;
-      change.formula = Math.floor(change.formula);
-      changes.push(new pf1.models.components.Change(change));
+      changes.push(
+        new pf1.models.components.MetaChange({ formula: Math.floor(change.formula), target: change.target, flavor })
+      );
     }
 
     // settlements

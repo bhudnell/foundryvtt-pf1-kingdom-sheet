@@ -9,6 +9,7 @@
 - create a base ActorModel type?
 - for actor sheets decid what should be accessible in ply mode vs edit mode
 
+- sort settlement events by turn in kingdom sheet
 - army sheet needs error border when current tactics/boons > max
 - add a note and gmNotes section to each hex
 - profession soldier and merchant keys should be configurable
