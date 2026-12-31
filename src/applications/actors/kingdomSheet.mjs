@@ -604,7 +604,6 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
    * Create/delete helpers
    */
 
-  // TODO this might need to be static?
   async _createSettlementProxy(event, actorId) {
     const settlements = foundry.utils.duplicate(this.actor.system.settlementProxies ?? []);
     settlements.push({
@@ -624,7 +623,6 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
     await this.actor.update({ "system.settlementProxies": settlements });
   }
 
-  // TODO might need to be static?
   async _createArmyProxy(event, actorId) {
     const armies = foundry.utils.duplicate(this.actor.system.armies ?? []);
     armies.push({
@@ -644,7 +642,6 @@ export class KingdomSheet extends pf1.applications.actor.abstract.ActorSheetPF {
     await this.actor.update({ "system.armies": armies });
   }
 
-  // TODO might need to be static?
   async _onDelete({ button, title, content, onDelete }) {
     if (button.disabled) {
       return;

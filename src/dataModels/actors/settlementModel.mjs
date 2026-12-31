@@ -264,7 +264,7 @@ export class SettlementModel extends pf1.models.actor.abstract.BaseActorModel {
       }
     }
 
-    // overlapping buildings check TODO should this go to another function?
+    // overlapping buildings check TODO should this go to another function? Something before changes are prepared?
     const updates = [];
     const gridBuildings = this.parent.itemTypes[pf1ks.config.buildingId].filter((b) => b.system.inGrid);
     for (const building of gridBuildings) {

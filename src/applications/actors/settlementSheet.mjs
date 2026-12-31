@@ -606,8 +606,8 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
   }
 
   // TODO remove once district data model type changes
-  async _updateObject(event, formData) {
-    const changed = foundry.utils.expandObject(formData);
+  _prepareSubmitData(event, form, formData, updateData) {
+    const changed = foundry.utils.expandObject(formData.object);
 
     if (changed.system) {
       const keepPaths = ["system.districts"];
@@ -618,7 +618,7 @@ export class SettlementSheet extends pf1.applications.actor.abstract.ActorSheetP
       }
     }
 
-    return super._updateObject(event, changed);
+    return super._prepareSubmitData(event, form, { ...formData, object: changed }, updateData);
   }
 
   async _onDragOver(e) {
